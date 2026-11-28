@@ -4,7 +4,7 @@ description: "How you ask for a refund, what a refund or a chargeback takes from
 icon: "rotate-left"
 ---
 
-AgentaOS is the merchant of record, so AgentaOS sends every refund and answers every dispute. You ask for a refund from the sale page. A refund always returns the whole amount to the buyer and costs you the sale amount; the AgentaOS fee on the sale is not returned. A dispute pauses the sale's money until the buyer's bank decides. Every card dispute costs a flat dispute fee, won or lost.
+AgentaOS is the merchant of record, so AgentaOS sends every refund and answers every dispute. You ask for a refund from the sale page. A refund always returns the whole amount to the buyer and costs you the sale amount; the AgentaOS fee on the sale is not returned. A dispute pauses the sale's money until the buyer's bank decides. Every card dispute, and every inquiry from the buyer's bank, costs a flat dispute fee, won or lost.
 
 ## Refunds
 
@@ -90,7 +90,7 @@ You do not file anything from the dashboard. Reply to the dispute email with wha
 
 ### If you win
 
-The sale's money comes back. The dispute fee does not: the card networks charge it whether the dispute is won or lost, so it is not returned. The sale returns to your balance and goes out in a later payout, like any other sale; a sale already paid out to you stays paid out. You get an email: "You won that dispute. The money is back." A sale that was refunded before the dispute stays refunded, and no email is sent.
+The sale's money comes back. The dispute fee does not: it covers the cost of answering the dispute, so it is not returned, whether the dispute is won or lost. The sale returns to your balance and goes out in a later payout, like any other sale; a sale already paid out to you stays paid out. You get an email: "You won that dispute. The money is back." A sale that was refunded before the dispute stays refunded, and no email is sent.
 
 ### If you lose
 
@@ -101,21 +101,22 @@ The sale shows **Charged back**, and its money does not come back. On the API th
 | Before the sale was paid to you | The sale amount, plus the dispute fee. The sale's money was never paid to you, so it leaves your balance, and the AgentaOS fee on it is not returned. |
 | After the sale was paid to you | The sale amount, plus the dispute fee. Any reserve AgentaOS still holds on that sale is applied first. |
 
-The dispute fee is €35 on a EUR sale and $35 on a USD sale, once per dispute, whether the dispute is won or lost. A bank inquiry that closes without becoming a chargeback (`warning_closed` on the [`dispute.closed`](/webhooks/events) webhook) has no dispute fee and does not count toward your dispute rate. AgentaOS takes what you owe from your next payouts. The payout statement shows it as a **Returned · Charged back sale** line.
+The dispute fee is €35 on a EUR sale and $35 on a USD sale, once per dispute, whether the dispute is won or lost. An inquiry from the buyer's bank costs the same €35 or $35, and the fee is not returned when the inquiry closes without a chargeback (`warning_closed` on the [`dispute.closed`](/webhooks/events) webhook). AgentaOS takes what you owe from your next payouts. The payout statement shows it as a **Returned · Charged back sale** line.
 
 If a platform manages your account and a dispute opens after its share was paid, the platform returns that share. A share that was not paid yet is held, and it is never paid if you lose. The platform does not pay the dispute fee.
 
 ### How the reserve covers a chargeback
 
-New accounts have a **Reserve** row on the balance: "Safety hold on new accounts". AgentaOS holds back 15% of each sale and releases it 120 days after the sale, into your next payout. The [Terms](https://agentaos.ai/terms#s9) set when an account moves to a smaller reserve or none. If a sale is refunded or charged back while its reserve is still held, AgentaOS applies that reserve first to what you owe.
+New accounts have a **Reserve** row on the balance: "Safety hold on new accounts". AgentaOS holds back 10% of each sale and releases it 120 days after the sale, into your next payout. AgentaOS may set up to 15% for an account. The [Terms](https://agentaos.ai/terms#s9) set when an account moves to a smaller reserve or none. If a sale is refunded or charged back while its reserve is still held, AgentaOS applies that reserve first to what you owe.
 
 ## Costs at a glance
 
 | Event | Cost to you |
 |---|---|
-| Refund, before a dispute is filed | The sale amount. The AgentaOS fee on it is not returned. No dispute fee. |
+| Refund, before a dispute or inquiry is filed | The sale amount. The AgentaOS fee on it is not returned. No dispute fee. |
 | Dispute you win | The €35 or $35 dispute fee. The sale's money comes back. |
 | Dispute you lose | The sale amount plus the €35 or $35 dispute fee. Any reserve still held is applied first. |
+| Inquiry from the buyer's bank | The €35 or $35 dispute fee, not returned when the inquiry closes. |
 
 ## How to avoid disputes
 
