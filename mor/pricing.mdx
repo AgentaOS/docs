@@ -10,11 +10,11 @@ AgentaOS charges a fee on each payment you accept, plus an optional monthly plan
 
 | Plan | Bank transfer | Card | Monthly |
 |---|---|---|---|
-| **Pay as you go** | 1.5% | 4.5% + €0.50 | €0 |
+| **Pay as you grow** | 1.5% | 4.5% + €0.50 | €0 |
 | **Pro** | 1.0% | 4.0% + €0.40 | €49 / mo |
-| **Scale** | ~0.5% | Cost-plus (custom) | Custom |
+| **Scale** | Negotiated | Negotiated | Custom, above €100K volume |
 
-- **Pay as you go** is the no-commitment entry lane. No monthly fee, slightly higher per-transaction rate.
+- **Pay as you grow** is the no-commitment entry lane. No monthly fee, slightly higher per-transaction rate.
 - **Pro** lowers every rate by ~0.5%. It pays for itself at roughly €10,000/mo in volume, and the dashboard tells you when you cross that line.
 - **Scale** is for high-volume merchants (higher limits, negotiated rates).
 
@@ -28,12 +28,16 @@ Transaction fees apply to the gross amount and are netted from your settlement, 
 
 The card rate depends on where your buyer's card was issued. AgentaOS settles each charge in its own currency and lets the buyer cover FX, so you are not paying a conversion markup.
 
-| Buyer's card | Surcharge on Pay as you go |
+| Buyer's card | Surcharge on Pay as you grow |
 |---|---|
 | EEA (Europe) | None |
 | UK, US and other non-EEA | 1.5% on top of the card rate |
 
-On Pay as you go, a card issued outside the EEA costs 6.0% + €0.50 in total. The Pro card rate (4.0% + €0.40) is a flat price to you regardless of your buyer's origin.
+On Pay as you grow, a card issued outside the EEA costs 6.0% + €0.50 in total. The Pro card rate (4.0% + €0.40) is a flat price to you regardless of your buyer's origin.
+
+## Disputes
+
+A card dispute costs €35 on a EUR sale and $35 on a USD sale, and so does an inquiry from the buyer's bank. The fee covers the cost of answering the dispute and is not returned, even if the dispute is won or the inquiry closes. If AgentaOS wins, the sale amount comes back to your balance. A refund made before a dispute or inquiry is filed has no dispute fee. See [Refunds, disputes and chargebacks](/mor/refunds-and-disputes).
 
 ## Payouts
 
@@ -43,10 +47,10 @@ Each payout carries a payout fee of 1% of the amount paid out, with a minimum of
 
 <AccordionGroup>
   <Accordion title="Is there a monthly fee?">
-    Only on Pro (€49/mo) and Scale. Pay as you go has no monthly fee.
+    Only on Pro (€49/mo) and Scale. Pay as you grow has no monthly fee.
   </Accordion>
   <Accordion title="When is Pro worth it?">
-    Pro lowers every rate by about 0.5%, so it pays for itself at roughly €10,000/mo in volume. Below that, Pay as you go is cheaper. **Settings → Billing** shows when Pro would save you money.
+    Pro lowers every rate by about 0.5%, so it pays for itself at roughly €10,000/mo in volume. Below that, Pay as you grow is cheaper. **Settings → Billing** shows when Pro would save you money.
   </Accordion>
   <Accordion title="Does the fee cover tax compliance?">
     Yes. The transaction fee is what funds AgentaOS acting as your merchant of record: tax registration, collection, remittance, and invoicing. You do not pay separately for those.
@@ -55,7 +59,7 @@ Each payout carries a payout fee of 1% of the amount paid out, with a minimum of
     A payout fee of 1% of the amount paid out, with a minimum of €1 or $1. A bank transfer cost, where the route has one, passes through at cost.
   </Accordion>
   <Accordion title="Does the card rate change by country?">
-    On Pay as you go, a card issued outside the EEA adds 1.5% to the card rate. The Pro card rate (4.0% + €0.40) is flat to you. See [Supported countries](/mor/supported-countries).
+    On Pay as you grow, a card issued outside the EEA adds 1.5% to the card rate. The Pro card rate (4.0% + €0.40) is flat to you. See [Supported countries](/mor/supported-countries).
   </Accordion>
 </AccordionGroup>
 

@@ -4,7 +4,7 @@ description: "How you ask for a refund, what a refund or a chargeback takes from
 icon: "rotate-left"
 ---
 
-AgentaOS is the merchant of record, so AgentaOS sends every refund and answers every dispute. You ask for a refund from the sale page. A refund always returns the whole amount to the buyer, and it takes back only what that sale paid you. A dispute pauses the sale's money until the buyer's bank decides. If you lose the dispute, you also pay a flat dispute fee.
+AgentaOS is the merchant of record, so AgentaOS sends every refund and answers every dispute. You ask for a refund from the sale page. A refund always returns the whole amount to the buyer and costs you the sale amount; the AgentaOS fee on the sale is not returned. A dispute pauses the sale's money until the buyer's bank decides. Every card dispute, and every inquiry from the buyer's bank, costs a flat dispute fee, won or lost.
 
 ## Refunds
 
@@ -34,7 +34,7 @@ The button changes to a **Refund requested** label. No money moves at this step.
 AgentaOS reviews the request within 2 business days, usually the same day, and does one of two things:
 
 - **Refunds the buyer.** The buyer gets the whole amount back on the card they paid with. The sale shows **Refunded**.
-- **Declines the request.** The sale shows **Refund declined**, with AgentaOS's note below it. You can read the note and ask again.
+- **Declines the request.** The sale shows **Refund declined**, with AgentaOS's note below it. AgentaOS declines only a refund the [Terms](https://agentaos.ai/terms#s10) do not allow: a purchase of your own product (see below), or a sale whose card dispute window has closed. You can read the note and ask again.
 
 While a request is open, AgentaOS holds that sale out of your payouts. This stops a payout of money that a refund then takes back.
 
@@ -44,14 +44,18 @@ You cannot ask for a refund on a sale that is already refunded or in dispute. A 
 
 A refund returns the whole amount the buyer paid, VAT included. You cannot refund part of a sale.
 
+### Your own purchases are not refunded
+
+A live purchase of your own product, by you, your team, or with a card you control, is a test, not a sale to a buyer. It is not eligible for a refund, including a purchase made to test refunds: [refund requests](/api-reference/transactions/refund-request) work in test mode too. It stays on your balance like any sale, minus the AgentaOS fee, and is paid out with your payouts. To test your checkout, use test mode with the test card `4242 4242 4242 4242`: it is free and moves no money. See [Payment links](/payments/payment-links).
+
 ### Refunds and your balance
 
-A refund takes back only what the sale paid you. The AgentaOS fee on the sale is not charged to you again, and it is not returned to you. A refund has no extra fee.
+A refund costs you the sale amount: what the buyer paid, less the VAT that AgentaOS recovers. That is what the sale paid you plus the AgentaOS fee on it. The fee is not returned, because a refunded payment is processed twice. The refund itself has no extra charge and no dispute fee.
 
 | When AgentaOS refunds the sale | What happens to your money |
 |---|---|
-| Before its money reached you | The sale leaves your balance. It is never paid out. |
-| After it was paid out | The amount you were paid for the sale, reserve included if it was released, comes out of your next payout. |
+| Before its money reached you | The sale leaves your balance and is never paid out. The AgentaOS fee on it is not returned. |
+| After it was paid out | The sale amount comes out of your next payout: what you were paid for the sale, reserve included if it was released, plus the AgentaOS fee on it. |
 
 The payout statement shows the amount taken back as a **Returned · Refunded sale** line. See [Payout statements](/payouts/statements).
 
@@ -86,7 +90,7 @@ You do not file anything from the dashboard. Reply to the dispute email with wha
 
 ### If you win
 
-AgentaOS gives back everything the dispute took: the sale's money and the dispute fee. The sale returns to your balance and goes out in a later payout, like any other sale; a sale already paid out to you stays paid out. You get an email: "You won that dispute. The money is back." A sale that was refunded before the dispute stays refunded, and no email is sent.
+The sale's money comes back. The dispute fee does not: it covers the cost of answering the dispute, so it is not returned, whether the dispute is won or lost. The sale returns to your balance and goes out in a later payout, like any other sale; a sale already paid out to you stays paid out. You get an email: "You won that dispute. The money is back." A sale that was refunded before the dispute stays refunded, and no email is sent.
 
 ### If you lose
 
@@ -94,24 +98,25 @@ The sale shows **Charged back**, and its money does not come back. On the API th
 
 | When the dispute opened | What you owe |
 |---|---|
-| Before the sale was paid to you | The dispute fee only. The sale's money was never paid to you. |
-| After the sale was paid to you | What the sale paid you, plus the dispute fee, minus any reserve AgentaOS still holds on that sale. |
+| Before the sale was paid to you | The sale amount, plus the dispute fee. The sale's money was never paid to you, so it leaves your balance, and the AgentaOS fee on it is not returned. |
+| After the sale was paid to you | The sale amount, plus the dispute fee. Any reserve AgentaOS still holds on that sale is applied first. |
 
-The dispute fee is €35 on a EUR sale and $35 on a USD sale, once per dispute. AgentaOS takes what you owe from your next payouts. The payout statement shows it as a **Returned · Charged back sale** line.
+The dispute fee is €35 on a EUR sale and $35 on a USD sale, once per dispute, whether the dispute is won or lost. An inquiry from the buyer's bank costs the same €35 or $35, and the fee is not returned when the inquiry closes without a chargeback (`warning_closed` on the [`dispute.closed`](/webhooks/events) webhook). AgentaOS takes what you owe from your next payouts. The payout statement shows it as a **Returned · Charged back sale** line.
 
 If a platform manages your account and a dispute opens after its share was paid, the platform returns that share. A share that was not paid yet is held, and it is never paid if you lose. The platform does not pay the dispute fee.
 
 ### How the reserve covers a chargeback
 
-New accounts have a **Reserve** row on the balance: "Safety hold on new accounts". AgentaOS holds back part of each sale for a period. If a sale is charged back while its reserve is still held, AgentaOS keeps that reserve and takes it off what you owe.
+New accounts have a **Reserve** row on the balance: "Safety hold on new accounts". AgentaOS holds back 10% of each sale and releases it 120 days after the sale, into your next payout. AgentaOS may set up to 15% for an account. The [Terms](https://agentaos.ai/terms#s9) set when an account moves to a smaller reserve or none. If a sale is refunded or charged back while its reserve is still held, AgentaOS applies that reserve first to what you owe.
 
 ## Costs at a glance
 
 | Event | Cost to you |
 |---|---|
-| Refund | What the sale paid you. No fee. |
-| Dispute you win | Nothing. The sale and the dispute fee come back. |
-| Dispute you lose | What the sale paid you, if it was paid, plus the €35 or $35 dispute fee, minus any reserve still held. |
+| Refund, before a dispute or inquiry is filed | The sale amount. The AgentaOS fee on it is not returned. No dispute fee. |
+| Dispute you win | The €35 or $35 dispute fee. The sale's money comes back. |
+| Dispute you lose | The sale amount plus the €35 or $35 dispute fee. Any reserve still held is applied first. |
+| Inquiry from the buyer's bank | The €35 or $35 dispute fee, not returned when the inquiry closes. |
 
 ## How to avoid disputes
 
@@ -121,4 +126,4 @@ A buyer who does not recognize a charge may dispute it. AgentaOS helps the buyer
 - **The buyer gets a receipt by email.** The receipt is from your business, says how the charge shows on the card statement, and lets the buyer reply to you directly.
 - **Buyers have a help page.** [Why was I charged by AgentaOS?](/for-customers/why-charged) tells a buyer how to find the purchase and to contact you first for a refund.
 
-Answer buyer emails quickly, and refund when a buyer asks. A refund costs less than a lost dispute.
+Answer buyer emails quickly, and refund when a buyer asks. A refund before a dispute is filed costs less than any dispute, won or lost.
