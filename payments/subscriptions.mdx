@@ -87,6 +87,26 @@ Click **Cancel subscription** on the subscription page and confirm. The subscrip
 
 Until the period ends, **Resume subscription** undoes the cancellation. A subscription always runs to the end of the period it is in; it cannot be ended earlier. You can schedule a cancellation while a dispute on one of its charges is open; the cancellation and the dispute do not affect each other.
 
+## What the subscriber can do
+
+Each subscriber gets a link to their own page for the subscription. It needs no account and no sign-in. On that page the subscriber can:
+
+- cancel. The subscription runs to the end of the period they paid for. While a payment is failing, it ends that day instead.
+- undo a cancellation, until the period ends.
+- change the card for the next payments.
+- pay a failed renewal with a new card.
+
+The link is in the receipt for every paid cycle ("Manage or cancel this subscription"), in the free trial email, and in the email about a failed payment ("Pay with a new card"). A link works for 30 days. After that, the page offers to email the subscriber a new one.
+
+To show the link inside your own app, ask for one from your server. Use your API key, or the session of an owner or admin:
+
+```bash
+curl -X POST https://api.agentaos.ai/api/v1/gateway/subscriptions/<subscriptionId>/portal-session \
+  -H "x-api-key: sk_live_..."
+```
+
+The response has `url`, the page to send the subscriber to, and `expiresAt`, when the link stops working. A subscription that never started has no page.
+
 ## Credits
 
 A credit takes money off a subscriber's next invoice, for example to make up for two days of downtime. It is not a refund: no money goes back to the card, and receipts already sent stay as they are. The credit comes out of what you earn on that invoice.
