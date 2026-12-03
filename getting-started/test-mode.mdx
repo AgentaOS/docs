@@ -37,7 +37,7 @@ Use these cards on a test checkout to see what a buyer sees when a payment fails
 | `4242 4242 4242 4242` | The payment succeeds. |
 | `4000 0000 0000 0002` | "Your card has been declined." |
 | `4000 0000 0000 9995` | The card is declined for insufficient funds. |
-| `4000 0025 0000 3155` | The bank asks the buyer to confirm the payment (3D Secure): a test confirmation window opens on the checkout. Complete it and the payment succeeds. Fail it and the checkout shows "Your bank couldn't confirm it's you. Try again, or use a different card." |
+| `4000 0025 0000 3155` | The bank asks the buyer to confirm the payment (3D Secure): a test confirmation window opens on the checkout. Complete it and the payment succeeds. Fail it and the checkout shows "Your bank declined this. Check your banking app or call your bank." |
 | `4000 0000 0000 0259` | The payment succeeds, and the buyer's bank disputes it later. Use it to see a dispute on the sale. |
 
 ## Test invoices, receipts and emails
