@@ -39,6 +39,8 @@ When the payment clears, AgentaOS also emails the buyer a receipt. See [Receipts
   </Step>
   <Step title="Fill in Bill to">
     Enter the customer's name, email, and country. Add their VAT number if they are a business. The country sets the VAT.
+
+    A VAT number from another EU country is checked with the EU VAT registry, and the answer shows under the field. A verified number removes the VAT: the customer pays it themselves under the reverse charge. A number the registry does not recognize keeps the standard VAT. The check can take up to 30 seconds, and **Review & send** waits for it. If the registry does not answer, the invoice keeps the standard VAT; click **Check again** to try once more.
   </Step>
   <Step title="Add line items">
     Enter an item description, a quantity, and a price. Click **Add line item** for each extra line. Add **Notes** for the customer if you want.
