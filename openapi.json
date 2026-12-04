@@ -3,7 +3,7 @@
   "info": {
     "title": "AgentaOS Gateway API",
     "version": "1.0.0",
-    "description": "The AgentaOS REST API: payment links, checkouts, subscriptions, customers, invoices, and the unified transactions feed. This is the same API the TypeScript SDK (`@agentaos/pay`) and the `agenta` CLI call underneath.\n\n## Money model\n\n- **Decimal currency units (`number`)**: a plain `amount` field (on a create body, a Payment Link, a Checkout's `amount_override`, or an Invoice's `amount`/`fiat_amount`/`tax_amount`) is in currency units. `49.99` means EUR 49.99, never cents.\n- **Integer minor units (`number`)**: exactly one field breaks that rule: `unitAmountMinor` on a Subscription. It is an integer count of the smallest currency unit (`1999` means EUR 19.99), named with a `Minor` suffix specifically so it is never confused with a plain `amount`. The `money` object on Transactions and the `earnings` object on a retrieved Invoice are also integer minor units, computed server-side.\n- **String, on webhooks**: the `amount` inside a webhook payload's `data` object is a string (e.g. `\"49.99\"`), since JSON numbers silently drop trailing zeros and this value must round-trip exactly for accounting.\n\n## Naming convention\n\nMost response fields mirror the underlying database column and are `snake_case` (`created_at`, `seller_mode`, `buyer_email`, ...). A small number of computed convenience fields are camelCase with no snake_case equivalent: `checkoutUrl` on Checkouts and Payment Links, `sellerMode` on Payment Links specifically, `money` on Transactions, and `earnings` on a single retrieved Invoice. Two resources (Subscriptions and Customers) are fully camelCase end to end.\n\n## Pagination\n\nEvery list endpoint takes `limit` and `offset` and returns `{ items, total, hasMore }`. `hasMore` is computed server-side (`offset + items.length < total`); never derive it client-side.",
+    "description": "The AgentaOS REST API: payment links, checkouts, subscriptions, customers, invoices, and the unified transactions feed. This is the same API the TypeScript SDK (`@agentaos/pay`) and the `agenta` CLI call underneath.\n\n## Money model\n\n- **Decimal currency units (`number`)**: a plain `amount` field (on a create body, a Payment Link, a Checkout's `amount_override`, or an Invoice's `amount`/`fiat_amount`/`tax_amount`) is in currency units. `49.99` means EUR 49.99, never cents.\n- **Integer minor units (`number`)**: exactly one field breaks that rule: `unitAmountMinor` on a Subscription. It is an integer count of the smallest currency unit (`1999` means EUR 19.99), named with a `Minor` suffix specifically so it is never confused with a plain `amount`. The `money` object on Transactions and the `earnings` object on a retrieved Invoice are also integer minor units, computed server-side.\n- **String, on webhooks**: the `amount` inside a webhook payload's `data` object is a string (e.g. `\"49.99\"`), since JSON numbers silently drop trailing zeros and this value must round-trip exactly for accounting.\n\n## Naming convention\n\nMost response fields mirror the underlying database column and are `snake_case` (`created_at`, `seller_mode`, `buyer_email`, ...). A small number of computed convenience fields are camelCase with no snake_case equivalent: `checkoutUrl` on Checkouts and Payment Links, `sellerMode` on Payment Links specifically, `money` on Transactions, and `earnings` on a single retrieved Invoice. Subscriptions, Customers, Businesses, Discount codes and Payouts are camelCase end to end. Each schema below gives the exact names.\n\n## Pagination\n\nMost list endpoints take `limit` and `offset` and return `{ items, total, hasMore }`. A few return another shape, and each says so: businesses and bank accounts return a plain array with no paging, payouts return `{ items }`, a subscription's invoices return a plain array, and credits return `{ items, balanceMinor, currency }`. `hasMore` is computed server-side (`offset + items.length < total`); never derive it client-side.",
     "contact": {
       "name": "AgentaOS",
       "url": "https://agentaos.ai"
@@ -101,6 +101,16 @@
               }
             }
           },
+          "400": {
+            "description": "`PARTNER_REFUSED`: our banking partner refused the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
@@ -178,7 +188,7 @@
         ],
         "operationId": "listBankAccounts",
         "summary": "List bank accounts",
-        "description": "The active bank accounts of the business, thin references only, each with whether the next payout can go to it.",
+        "description": "The active bank accounts of the business, thin references only, each with whether the next payout can go to it. For a business set up as another app of the same company, the list also holds the company's accounts. Those cannot be removed from this business: a delete answers 404.",
         "responses": {
           "200": {
             "description": "The accounts.",
@@ -242,7 +252,7 @@
             }
           },
           "400": {
-            "description": "The form was refused: `RECIPIENT_INVALID`, with one entry per field.",
+            "description": "The form was refused. `RECIPIENT_INVALID` has one entry per field in `fieldErrors`; `PARTNER_REFUSED` means our banking partner refused it. A request whose own fields are malformed (for example `currency` not three capital letters, or `accountHolderName` over 140 characters) gets the standard validation error instead, with no `code` and no `fieldErrors`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -281,9 +291,7 @@
                     }
                   },
                   "required": [
-                    "statusCode",
-                    "code",
-                    "fieldErrors"
+                    "statusCode"
                   ]
                 }
               }
@@ -342,6 +350,16 @@
           "403": {
             "$ref": "#/components/responses/BankAccountsForbidden"
           },
+          "404": {
+            "description": "No such bank account on this business, including one that belongs to the company.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
           }
@@ -395,7 +413,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "$ref": "#/components/responses/ForbiddenOrReviewRequired"
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
@@ -521,7 +539,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "$ref": "#/components/responses/ForbiddenOrReviewRequired"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -627,13 +645,13 @@
         ],
         "operationId": "createCheckout",
         "summary": "Create a checkout",
-        "description": "Creates a checkout session, standalone or built from a payment link with `linkId`. The create and list responses do **not** include a plain `amount`, only `amount_override` (`null` unless you passed one). Call \"Retrieve a checkout\" for a computed, ready-to-display `amount`. Accepts an `Idempotency-Key` header (wins over a body `idempotencyKey` if both are sent); a repeat call with the same key returns the same checkout instead of creating a second one.",
+        "description": "Creates a checkout session, standalone or built from a payment link with `linkId`. The create response does **not** include a plain `amount`, only `amount_override` (`null` unless you passed one). List and retrieve return a computed, ready-to-display `amount`. Accepts an `Idempotency-Key` header (a body `idempotencyKey` wins if both are sent); a repeat call with the same key returns the same checkout instead of creating a second one.",
         "parameters": [
           {
             "name": "Idempotency-Key",
             "in": "header",
             "required": false,
-            "description": "Alternative to the body's `idempotencyKey` field. The header wins if both are sent.",
+            "description": "Alternative to the body's `idempotencyKey` field. The body field wins if both are sent.",
             "schema": {
               "type": "string"
             }
@@ -681,7 +699,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "$ref": "#/components/responses/ForbiddenOrReviewRequired"
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
@@ -694,7 +712,7 @@
         ],
         "operationId": "listCheckouts",
         "summary": "List checkouts",
-        "description": "Paginated. Same fields as create, per item.",
+        "description": "Paginated. Each item has the create response's fields except `invoiceId` and `invoiceNumber`, plus `amount` and `payment_links`.",
         "parameters": [
           {
             "$ref": "#/components/parameters/Limit100"
@@ -714,6 +732,15 @@
                 "expired",
                 "cancelled"
               ]
+            }
+          },
+          {
+            "name": "declined",
+            "in": "query",
+            "required": false,
+            "description": "`true` lists only checkouts whose last card attempt failed and that were not paid since. Each carries `decline`.",
+            "schema": {
+              "type": "boolean"
             }
           },
           {
@@ -786,7 +813,7 @@
         ],
         "operationId": "cancelCheckout",
         "summary": "Cancel a checkout",
-        "description": "Stops the buyer from paying. If a payment already cleared before the cancel call lands, it still completes: cancelling doesn't reach into the card processor or on-chain state after the fact. Only works while the checkout is `open` (`400` otherwise).",
+        "description": "Stops the buyer from paying. If a payment already cleared before the cancel call lands, it still completes: cancelling doesn't reach into the card processor or on-chain state after the fact. Only works while the checkout is `open`: a paid checkout answers `409` (`session_already_paid`), any other status `400`.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SessionId"
@@ -999,7 +1026,14 @@
             }
           },
           "400": {
-            "$ref": "#/components/responses/BadRequest"
+            "description": "Refused. Besides a missing or wrong field: the subscriber has credit left or an unpaid balance (a plan change is available after their next invoice), the same change is already scheduled, or the subscription is not `active` or `trialing`. The message says which.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
@@ -1082,7 +1116,14 @@
             }
           },
           "400": {
-            "$ref": "#/components/responses/BadRequest"
+            "description": "Refused. Besides a missing or wrong field: the subscriber has credit left or an unpaid balance (a plan change is available after their next invoice), the same change is already scheduled, or the subscription is not `active` or `trialing`. The message says which.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
@@ -1180,6 +1221,16 @@
               }
             }
           },
+          "400": {
+            "description": "A filter is not valid: `from`, `to`, `status`, `fiatCurrency` or `direction`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
@@ -1196,7 +1247,7 @@
         ],
         "operationId": "downloadStatement",
         "summary": "Download a statement PDF",
-        "description": "A statement-style PDF covering a date range: opening/closing balance, every transaction in the ledger, and a VAT summary grouped by rate. `from` and `to` are both required, unlike the other date filters in this API.",
+        "description": "A statement-style PDF covering a date range: opening/closing balance, every paid sale and every outbound stablecoin send, and a VAT summary grouped by rate. `from` and `to` are both required, unlike the other date filters in this API.",
         "parameters": [
           {
             "$ref": "#/components/parameters/FromRequired"
@@ -1267,6 +1318,16 @@
               "text/csv": {
                 "schema": {
                   "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A filter is not valid: `from`, `to`, `status`, `fiatCurrency` or `direction`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -1502,7 +1563,7 @@
         ],
         "operationId": "requestRefund",
         "summary": "Ask for a refund",
-        "description": "Asks AgentaOS to refund a sale in full. Works in test and live; the key you sign with decides the mode. The request moves no money: AgentaOS reviews it within 2 business days, usually the same day, and either refunds the whole amount, VAT included, or declines it with a note. While the request is open the sale is held out of your payouts. There is no webhook for the outcome: the sale's `mor_status` becomes `refunded`. A refund does not cancel a subscription. There is no request body. Calling it again while a request is open returns that same request, not an error; a declined request can be asked again. A sale still `held` can be refunded. Returns `400` with the message `This sale cannot be refunded: <reason>`, where the reason is `already_refunded`, `disputed`, `status_not_refundable` or `not_mor_capture`; `403` when your user is not a member of the business; and `404` (`Sale not found`) when the sale is not yours in this mode.",
+        "description": "Asks AgentaOS to refund a sale in full. Works in test and live; the key you sign with decides the mode. The request moves no money: AgentaOS reviews it within 2 business days, usually the same day, and either refunds the whole amount, VAT included, or declines it with a note. While the request is open the sale is held out of your payouts. When AgentaOS sends the refund, the `refund.created` webhook fires and the sale's `mor_status` becomes `refunded`; a declined request sends no event. A refund of a subscription sale ends the subscription at once, and `subscription.canceled` follows. There is no request body. Calling it again while a request is open returns that same request, not an error; a declined request can be asked again. A sale still `held` can be refunded. Returns `400` with the message `This sale cannot be refunded: <reason>`, where the reason is `already_refunded`, `disputed`, `status_not_refundable` or `not_mor_capture`; `403` when your user is not a member of the business; and `404` (`Sale not found`) when the sale is not yours in this mode.",
         "parameters": [
           {
             "name": "id",
@@ -1538,6 +1599,16 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "description": "Your user is not a member of the business.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -1602,6 +1673,16 @@
                   "default": {
                     "$ref": "#/components/examples/TransactionListExample"
                   }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A filter is not valid: `from`, `to`, `status`, `fiatCurrency` or `direction`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -1837,6 +1918,16 @@
               }
             }
           },
+          "400": {
+            "description": "`no_invitee`: the business has no invitation to send again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
@@ -2043,7 +2134,12 @@
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
           }
-        }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ]
       },
       "get": {
         "tags": [
@@ -2164,7 +2260,12 @@
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
           }
-        }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ]
       }
     },
     "/gateway/subscriptions/{id}/credits": {
@@ -2191,7 +2292,7 @@
             "description": "Required, not optional. Mint one string per credit you mean to give, and send the same one again if the call times out and you retry. Nothing on our side survives a retry to recognise it by, so a retry without a key credits the subscriber a second time. Two different keys for the same amount give two credits, which is how you deliberately credit someone twice.",
             "schema": {
               "type": "string",
-              "maxLength": 200
+              "maxLength": 174
             },
             "example": "credit-2026-09-14-downtime-acme"
           }
@@ -2234,7 +2335,14 @@
             }
           },
           "400": {
-            "$ref": "#/components/responses/BadRequest"
+            "description": "Refused. Besides a missing or wrong field: the subscription has ended or is not `active` or `trialing`, a cancel is scheduled, a plan change is pending, the customer is billed in another currency, the next invoice is already covered, or the amount is more than the next invoice. The message says which.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
@@ -2244,6 +2352,16 @@
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "description": "The subscription has not started yet.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
@@ -2393,6 +2511,52 @@
         }
       }
     },
+    "/gateway/subscriptions/{id}/portal-session": {
+      "post": {
+        "tags": [
+          "Subscriptions"
+        ],
+        "operationId": "createSubscriptionPortalSession",
+        "summary": "Create a manage link for a subscriber",
+        "description": "Returns a signed link to the hosted page where the subscriber sees their plan, next payment and card, cancels, and undoes their own cancel. Hand the `url` to the signed-in subscriber, for example behind a \"Manage subscription\" button; whoever holds it manages this one subscription until `expiresAt`, 30 days from now. Each call returns a fresh link and earlier links keep working until they expire. The same link is in every subscription email we send the subscriber. Returns `400` if the subscription never started.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SubscriptionId"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The link and when it stops working.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionPortalSession"
+                },
+                "example": {
+                  "url": "https://app.agentaos.ai/manage#v1.5b1f6c0e-2a55-4a53-9d0b-2f1a9f1c7e11.1799496000.Zm9yLWV4YW1wbGUtb25seS1ub3QtYS1yZWFsLXNpZ25hdHVyZQ",
+                  "expiresAt": "2027-01-10T12:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
     "/orgs/{id}/embed-domains": {
       "patch": {
         "tags": [
@@ -2400,7 +2564,7 @@
         ],
         "operationId": "updateApprovedSites",
         "summary": "Set the approved sites",
-        "description": "Replaces the business's approved sites with `embedDomains`: send every site each time, and an empty list to remove them all. Each entry is reduced to its origin (`https://host`, with a port if you give one): a path, query or trailing `/` is dropped, and duplicates are removed. Needs a live key, and the key's owner must be an owner or admin of the business. At most 5 saves per minute.",
+        "description": "Replaces the business's approved sites with `embedDomains`: send every site each time, and an empty list to remove them all. Each entry is reduced to its origin (`https://host`, with a port if you give one): a path, query or trailing `/` is dropped, and duplicates are removed. Needs a live key, and the key's owner must be an owner or admin of the business. At most 5 saves per minute. A platform's key also sends the `AgentaOS-Account` header naming the same business; without it the key is refused with 403.",
         "parameters": [
           {
             "$ref": "#/components/parameters/BusinessId"
@@ -2609,7 +2773,7 @@
         ],
         "operationId": "downloadPayoutStatement",
         "summary": "Download the payout statement",
-        "description": "Response is `application/pdf` (binary), not JSON. The first download gives the statement its number (`PS-`), which then never changes. See [Payout statements and self-billed invoices](/payouts/statements).",
+        "description": "Response is `application/pdf` (binary), not JSON. The statement gets its number (`PS-`) when the payout is paid, or on its first download if it has none yet. The number never changes. See [Payout statements and self-billed invoices](/payouts/statements).",
         "parameters": [
           {
             "name": "id",
@@ -2688,7 +2852,7 @@
         ],
         "operationId": "downloadSelfBilledInvoice",
         "summary": "Download the self-billed invoice",
-        "description": "Response is `application/pdf` (binary), not JSON. Call it only for a payout whose `canDownloadSelfBill` is `true`. The first download issues the invoice and gives it its number (`SBI-`), which then never changes. See [Payout statements and self-billed invoices](/payouts/statements).",
+        "description": "Response is `application/pdf` (binary), not JSON. Call it only for a payout whose `canDownloadSelfBill` is `true`. The invoice gets its number (`SBI-`) when the payout is paid, or on its first download if it has none yet. The number never changes. See [Payout statements and self-billed invoices](/payouts/statements).",
         "parameters": [
           {
             "name": "id",
@@ -2863,7 +3027,7 @@
         "name": "networks",
         "in": "query",
         "required": false,
-        "description": "Comma-separated CAIP-2 network IDs to filter by, e.g. `eip155:8453,eip155:84532`. Ignored if your API key is network-scoped.",
+        "description": "Comma-separated CAIP-2 network IDs to filter by, e.g. `eip155:8453,eip155:84532`. It applies to every key, including a network-scoped one: a key's own networks do not narrow what a list returns. On invoices and transactions, card, bank-transfer and SEPA rows are always included.",
         "schema": {
           "type": "string"
         }
@@ -2881,7 +3045,7 @@
         "name": "to",
         "in": "query",
         "required": false,
-        "description": "ISO 8601 date or datetime, inclusive upper bound.",
+        "description": "ISO 8601 date or datetime, inclusive upper bound. A date alone means the start of that day (00:00 UTC), so `to=2026-10-31` leaves out the 31st. To include a whole day, pass the next day or a datetime such as `2026-10-31T23:59:59Z`.",
         "schema": {
           "type": "string"
         }
@@ -2899,7 +3063,7 @@
         "name": "to",
         "in": "query",
         "required": true,
-        "description": "ISO 8601 date.",
+        "description": "ISO 8601 date or datetime. A date alone means the start of that day (00:00 UTC): to include a whole day, pass the next day.",
         "schema": {
           "type": "string"
         }
@@ -3116,6 +3280,49 @@
               "statusCode": 429,
               "message": "Too many tries in a row. Wait a minute, then try again.",
               "timestamp": "2026-10-31T12:00:00.000Z"
+            }
+          }
+        }
+      },
+      "ForbiddenOrReviewRequired": {
+        "description": "Either the resource belongs to another organization, or, in live mode, the business is not yet verified to take live payments. The second answer has `code: \"account_review_required\"`, `status` (where the business's review stands) and `message`.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/Error"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "account_review_required"
+                      ]
+                    },
+                    "status": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ]
+                }
+              ]
+            },
+            "example": {
+              "code": "account_review_required",
+              "status": "in_review",
+              "message": "This account is not yet verified to accept live payments."
             }
           }
         }
@@ -3619,7 +3826,7 @@
             "type": "string",
             "format": "uri",
             "maxLength": 2048,
-            "description": "HTTPS only."
+            "description": "http or https."
           },
           "type": {
             "type": "string",
@@ -3673,17 +3880,20 @@
           "webhookUrl": {
             "type": "string",
             "format": "uri",
-            "maxLength": 2048
+            "maxLength": 2048,
+            "description": "https only."
           },
           "successUrl": {
             "type": "string",
             "format": "uri",
-            "maxLength": 2048
+            "maxLength": 2048,
+            "description": "https only."
           },
           "cancelUrl": {
             "type": "string",
             "format": "uri",
-            "maxLength": 2048
+            "maxLength": 2048,
+            "description": "https only."
           },
           "expiresAt": {
             "type": "string",
@@ -3726,9 +3936,13 @@
             "maxLength": 1000
           },
           "imageUrl": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "uri",
-            "maxLength": 2048
+            "maxLength": 2048,
+            "description": "http or https. `null` removes the image."
           },
           "amount": {
             "type": "number",
@@ -3773,6 +3987,18 @@
             ],
             "nullable": true,
             "description": "Whether the price includes VAT (`inclusive`, the price a buyer sees is the price they pay) or VAT is added at checkout (`exclusive`). Explicit `null` clears this product's override, back to inheriting your org's tax mode setting; omitted leaves it unchanged."
+          },
+          "successUrl": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048,
+            "description": "https only."
+          },
+          "cancelUrl": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048,
+            "description": "https only."
           }
         }
       },
@@ -4044,6 +4270,13 @@
                   "exclusive"
                 ],
                 "description": "The resolved VAT mode for this link: its own override (`taxMode`) if set, otherwise your org's tax mode setting."
+              },
+              "liveTwinId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "On a test product that was copied to live: the live copy's id. `null` otherwise."
               }
             },
             "required": [
@@ -4127,17 +4360,20 @@
           "webhookUrl": {
             "type": "string",
             "format": "uri",
-            "maxLength": 2048
+            "maxLength": 2048,
+            "description": "https only."
           },
           "successUrl": {
             "type": "string",
             "format": "uri",
-            "maxLength": 2048
+            "maxLength": 2048,
+            "description": "https only."
           },
           "cancelUrl": {
             "type": "string",
             "format": "uri",
-            "maxLength": 2048
+            "maxLength": 2048,
+            "description": "https only."
           },
           "expiresIn": {
             "type": "integer",
@@ -4169,7 +4405,7 @@
           },
           "idempotencyKey": {
             "type": "string",
-            "description": "Also settable via the Idempotency-Key request header (the header wins if both are sent)."
+            "description": "Also settable via the Idempotency-Key request header. This field wins if both are sent."
           }
         }
       },
@@ -4209,6 +4445,13 @@
               "null"
             ],
             "description": "Set only if you passed amount or amountOverride at create."
+          },
+          "amount": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "List and retrieve: what this checkout asks for, in major units. Its own override when set, otherwise the product's price. Null for a checkout with neither."
           },
           "currency": {
             "type": "string"
@@ -4319,6 +4562,50 @@
             ],
             "description": "The reference the buyer puts on a bank transfer to this checkout. Null until a bank transfer is chosen."
           },
+          "decline": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "The last card attempt on this checkout that did not go through, in plain words. Null while no card attempt has failed; kept once one has, also after a later attempt paid. Updated by the poll within minutes.",
+            "properties": {
+              "at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "card": {
+                "type": "string",
+                "description": "The card's brand and last four digits, e.g. \"Mastercard •••• 2407\"."
+              },
+              "cardCountry": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The card's issuing country, ISO 3166-1 alpha-2."
+              },
+              "reason": {
+                "type": "string",
+                "description": "Why it failed, for the merchant."
+              },
+              "advice": {
+                "type": "string",
+                "description": "What the merchant can do about it."
+              },
+              "attempts": {
+                "type": "integer",
+                "description": "Failed attempts on this checkout so far."
+              }
+            },
+            "required": [
+              "at",
+              "card",
+              "cardCountry",
+              "reason",
+              "advice",
+              "attempts"
+            ]
+          },
           "payment_links": {
             "type": [
               "object",
@@ -4361,7 +4648,8 @@
           "updated_at",
           "seller_mode",
           "environment",
-          "checkoutUrl"
+          "checkoutUrl",
+          "decline"
         ]
       },
       "CheckoutListResponse": {
@@ -5574,6 +5862,13 @@
           {
             "type": "object",
             "properties": {
+              "paymentReceiptUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "For a one-time sale paid by card or bank transfer at checkout: a permanent link to the payment's receipt page, the same one the buyer gets. It never expires; each visit opens a fresh receipt page. null for every other sale (subscriptions, wallet payments), whose receipt is the receipt PDF."
+              },
               "earnings": {
                 "anyOf": [
                   {
@@ -6107,6 +6402,10 @@
           "identityVerified": {
             "type": "boolean",
             "description": "The identity check is done: its own, or your company's for another app of your own company."
+          },
+          "needsYou": {
+            "type": "boolean",
+            "description": "`true` when the business has something to do: an open invitation, or a change we asked for."
           }
         },
         "required": [
@@ -6120,7 +6419,8 @@
           "sameLegalEntity",
           "feesThisMonth",
           "invitedEmail",
-          "identityVerified"
+          "identityVerified",
+          "needsYou"
         ]
       },
       "BusinessCreateRequest": {
@@ -6415,6 +6715,10 @@
           "disputed": {
             "type": "boolean",
             "description": "Derived from the linked capture's dispute state, never persisted — reverts to false the instant a won dispute restores the capture. Only ever true when status is 'paid'."
+          },
+          "chargedBack": {
+            "type": "boolean",
+            "description": "`true` once a dispute on this payment was lost."
           }
         },
         "required": [
@@ -6424,7 +6728,8 @@
           "issuedAt",
           "amount",
           "currency",
-          "disputed"
+          "disputed",
+          "chargedBack"
         ]
       },
       "ResumeSubscriptionResponse": {
@@ -6458,6 +6763,25 @@
           "status",
           "currentPeriodEnd",
           "cancelAtPeriodEnd"
+        ]
+      },
+      "SubscriptionPortalSession": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The page the subscriber opens. The part after `#` is the signed token; pass the link on unchanged."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the link stops working. An expired link offers to email the subscriber a new one."
+          }
+        },
+        "required": [
+          "url",
+          "expiresAt"
         ]
       },
       "GrantCreditRequest": {
@@ -6571,7 +6895,7 @@
                     "null"
                   ],
                   "format": "uuid",
-                  "description": "The id of the person who gave it. Null when the credit was not given through AgentaOS but directly at the card processor, so there is nobody of ours to name."
+                  "description": "The id of the person who gave it."
                 },
                 "createdAt": {
                   "type": "string",
@@ -6585,7 +6909,8 @@
                 "createdBy",
                 "createdAt"
               ]
-            }
+            },
+            "description": "Only credits given through AgentaOS. `balanceMinor` counts all of the customer's credit."
           },
           "balanceMinor": {
             "type": "integer",
@@ -6685,7 +7010,7 @@
               "string",
               "null"
             ],
-            "description": "The payout statement number, for example `PS-2026-0001`. `null` until the statement is first downloaded. If the number cannot be issued at that moment, that PDF carries a temporary reference and a later download issues the number."
+            "description": "The payout statement number, for example `PS-2026-0001`. `null` until the payout is paid. If the number could not be issued then, the first download issues it."
           },
           "statementRefDisplay": {
             "type": "string",
@@ -6696,7 +7021,7 @@
               "string",
               "null"
             ],
-            "description": "The self-billed invoice number, for example `SBI-2026-0001`. `null` until the invoice is first downloaded, or when this payout has no invoice."
+            "description": "The self-billed invoice number, for example `SBI-2026-0001`. `null` until the payout is paid, or when this payout has no invoice. If the number could not be issued then, the first download issues it."
           },
           "sbiRefDisplay": {
             "type": [

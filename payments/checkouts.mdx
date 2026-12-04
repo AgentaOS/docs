@@ -21,7 +21,8 @@ The hosted checkout has two steps. The order summary stays on the left: the prod
 The buyer fills in:
 
 - **Email**, required. The receipt goes to this address.
-- **Full name**, marked **Optional**.
+- **Full name**, required.
+- **Billing address**, required only when the price before tax is above 100 in the checkout's currency. It is one line, with the hint "Street and number, postal code, city".
 - **Country**, required. The hint under it reads "Used to calculate tax on this purchase." After the buyer picks a country, the hint shows the new total, such as "Total updates to €12.40 including tax." For a country outside the scope of VAT, it reads "No tax for this country. Total stays the list price."
 - **Buying for a business? Add VAT ID**, a link that opens the VAT ID field. A valid EU VAT ID from another EU country is checked live, and reverse charge (0% VAT) applies only after that check passes.
 - **Discount code**, optional. See [Discount codes](/payments/discount-codes).

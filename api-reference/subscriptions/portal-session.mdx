@@ -1,0 +1,8 @@
+---
+title: "Create a manage link"
+openapi: "POST /gateway/subscriptions/{id}/portal-session"
+---
+
+<Note>
+**Webhook:** none. The call changes nothing about the subscription. What the subscriber does on the page sends events right away: a cancel or an undone cancel sends `subscription.updated`, and ending at once while a payment is failing sends `subscription.canceled`. See [Subscriptions](/payments/subscriptions) for the page itself.
+</Note>

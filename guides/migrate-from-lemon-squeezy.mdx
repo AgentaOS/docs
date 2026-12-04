@@ -125,7 +125,12 @@ Lemon Squeezy stops processing payments on 31 March 2027. Move every subscriber 
 
 ## License keys
 
-AgentaOS does not issue license keys. Keep the keys your customers already have, and issue new keys from your own app. When a sale completes, AgentaOS sends the `checkout.session.completed` event to your webhook. Create and send the key there. See [Webhook events](/webhooks/events).
+The keys your customers already have do not move. Keep checking them in your own app.
+
+For new sales, choose one of two ways:
+
+- **AgentaOS gives the key.** With the Agenta Store add-on, tick **Give each buyer a license key** on the product, and each sale makes one key. See [Set up your store](/guides/set-up-your-store).
+- **Your app gives the key.** When a sale completes, AgentaOS sends the `checkout.session.completed` event to your webhook. Create and send the key there. See [Webhook events](/webhooks/events).
 
 ## Payment methods
 
