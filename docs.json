@@ -217,7 +217,8 @@
                   "api-reference/subscriptions/invoices",
                   "api-reference/subscriptions/credits-list",
                   "api-reference/subscriptions/credits-create",
-                  "api-reference/subscriptions/resume"
+                  "api-reference/subscriptions/resume",
+                  "api-reference/subscriptions/portal-session"
                 ]
               },
               {

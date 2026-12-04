@@ -8,5 +8,5 @@ The request moves no money. AgentaOS reviews it within 2 business days, usually 
 </Note>
 
 <Note>
-**Outcome:** there is no webhook. The sale's `mor_status` on [List transactions](/api-reference/transactions/list) becomes `refunded` once the refund is executed. A refund does not cancel a subscription: cancel it separately, and it ends at period end.
+**Outcome:** when AgentaOS sends the refund, your webhook receives [`refund.created`](/webhooks/events#refund-created), and the sale's `mor_status` on [List transactions](/api-reference/transactions/list) becomes `refunded`. A declined request sends no event. A refund of a subscription sale ends the subscription at once, and [`subscription.canceled`](/webhooks/events#subscription-events) follows.
 </Note>

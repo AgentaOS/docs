@@ -85,7 +85,7 @@ Click **Cancel subscription** on the subscription page and confirm. The subscrip
   <img src="/images/subscriptions/cancel-scheduled.png" alt="A subscription page with the status Cancels Oct 12, 2026. The side panel says Active until Oct 12, 2026, then cancels. No further charges, with a Resume subscription button." />
 </Frame>
 
-Until the period ends, **Resume subscription** undoes the cancellation. A subscription always runs to the end of the period it is in; it cannot be ended earlier. You can schedule a cancellation while a dispute on one of its charges is open; the cancellation and the dispute do not affect each other.
+Until the period ends, **Resume subscription** undoes the cancellation. You cannot end a subscription before the end of its period. It ends at once only when AgentaOS refunds one of its sales, or when the subscriber ends it on their own page while a payment is failing. You can schedule a cancellation while a dispute on one of its charges is open; the cancellation and the dispute do not affect each other.
 
 ## What the subscriber can do
 
@@ -137,8 +137,13 @@ A buyer can type a discount code at checkout. On a subscription, the discount ap
 
 ## Emails and receipts for the buyer
 
-- A receipt email for every paid cycle, with the receipt attached as a PDF. AgentaOS issues it as the merchant of record, and the subscription page lists each paid cycle under **Billing history**. See [Invoices](/payments/invoices) and [Receipts](/payments/receipts).
+- An email for every paid cycle, "Your paid invoice from" your business name, with the invoice attached and a link to the receipt PDF. AgentaOS issues it as the merchant of record, and the subscription page lists each paid cycle under **Billing history**. See [Invoices](/payments/invoices) and [Receipts](/payments/receipts).
 - An email when a free trial starts.
+- An email when a renewal payment fails, with a link to pay with a new card.
+- An email when a cancellation is booked, with the date the subscription ends.
+- An email when the subscription ends before that date, for example after a refund.
+
+You get an email when a subscriber cancels on their own page.
 
 ## From code
 

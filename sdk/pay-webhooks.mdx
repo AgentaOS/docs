@@ -86,7 +86,9 @@ Every failure at any step throws `WebhookVerificationError`. `verify()` never re
 
 A discriminated union on `type`. `switch`/narrow on it to get typed `data`.
 
-<ResponseField name="type" type="'checkout.session.completed' | 'send.completed' | 'send.failed' | 'subscription.created' | 'subscription.renewed' | 'subscription.payment_failed' | 'subscription.updated' | 'subscription.canceled' | 'dispute.created' | 'dispute.closed' | 'account.updated' | 'webhook.test'" />
+<ResponseField name="type" type="'checkout.session.completed' | 'send.completed' | 'send.failed' | 'subscription.created' | 'subscription.renewed' | 'subscription.payment_failed' | 'subscription.updated' | 'subscription.canceled' | 'dispute.created' | 'dispute.closed' | 'account.updated' | 'webhook.test'">
+  `verify()` also returns `refund.created`, which the type does not declare yet: see [`refund.created`](#refund-created).
+</ResponseField>
 <ResponseField name="business" type="string">
   The id of the business the event happened in: your own, or one of the [businesses you manage](/connect/webhooks). Present on every event.
 </ResponseField>
@@ -197,6 +199,34 @@ A buyer's bank opened a chargeback on a sale, or closed it in your favor. A lost
 <ResponseField name="amountMinor" type="number">Integer minor units. `1240` means `€12.40`.</ResponseField>
 <ResponseField name="currency" type="string" />
 <ResponseField name="livemode" type="boolean">`true` in live mode, `false` in test mode.</ResponseField>
+
+### `refund.created`
+
+AgentaOS refunded one of your sales, after your refund request or on its own, and the buyer got the whole amount back. Take back what the buyer got. When and where it is sent is in [Events](/webhooks/events#refund-created).
+
+<ResponseField name="transactionId" type="string">The refunded sale. Deduplicate on it.</ResponseField>
+<ResponseField name="sessionId" type="string | null">The checkout the buyer paid through: the `sessionId` of its `checkout.session.completed`. `null` when the sale has no checkout on record.</ResponseField>
+<ResponseField name="amountMinor" type="number">What went back to the buyer, VAT included, in integer minor units. `4999` means `€49.99`.</ResponseField>
+<ResponseField name="currency" type="string">Lowercase ISO code, e.g. `"eur"`.</ResponseField>
+<ResponseField name="livemode" type="boolean">`true` in live mode, `false` in test mode.</ResponseField>
+
+`WebhookEvent` does not declare `refund.created` yet, so compare `type` as a string and read `data` through your own type:
+
+```typescript
+type RefundCreatedData = {
+  transactionId: string;
+  sessionId: string | null;
+  amountMinor: number;
+  currency: string;
+  livemode: boolean;
+};
+
+// `event` is the result of agentaos.webhooks.verify(), as in the example above.
+if ((event.type as string) === 'refund.created') {
+  const data = event.data as unknown as RefundCreatedData;
+  console.log('Refunded:', data.transactionId, data.amountMinor, data.currency);
+}
+```
 
 ### `account.updated`
 

@@ -4,7 +4,7 @@ description: "Every webhook event AgentaOS sends: full payload fields, types, an
 icon: "list"
 ---
 
-AgentaOS sends 12 webhook event types, for checkouts, outbound sends, subscriptions, disputes, account verification, and the dashboard's test event. This page is the full list. Every event shares the same envelope: an `id`, a `type`, a `business`, and a `data` object whose shape depends on the type. See [Webhooks](/payments/webhooks) for how to register a URL and verify the signature before you trust any of this.
+AgentaOS sends 14 webhook event types, for checkouts, outbound sends, subscriptions, refunds, disputes, account verification, and the dashboard's test event. This page is the full list. Every event shares the same envelope: an `id`, a `type`, a `business`, and a `data` object whose shape depends on the type. See [Webhooks](/payments/webhooks) for how to register a URL and verify the signature before you trust any of this.
 
 Amounts follow the [money model](/api-reference/introduction#money-model): `amount` is a string in currency units, and `amount_minor` is an integer in the smallest currency unit.
 
@@ -24,7 +24,8 @@ Each event type below lists every trigger in the platform. [Which action fires w
 | `subscription.renewed` | A charge after the first one succeeds: a renewal, the first charge after a trial, or an upgrade's prorated charge. A renewal that a subscriber credit pays also fires it. | Extend access to `current_period_end`. |
 | `subscription.payment_failed` | The status becomes `past_due` or `unpaid`: a renewal charge fails, including the first charge after a trial. | Ask the subscriber to update their card. |
 | `subscription.updated` | A cancel is scheduled. A scheduled cancel is resumed. An upgrade is applied. A downgrade is scheduled. A scheduled downgrade is reverted. A scheduled downgrade takes over at the period end. | Store the payload as the subscription's latest state. |
-| `subscription.canceled` | The status becomes `canceled`: at the period end after a scheduled cancel, or when the card processor ends the subscription for another reason. | Remove access. |
+| `subscription.canceled` | The status becomes `canceled`: at the period end after a scheduled cancel, right away when AgentaOS refunds one of the subscription's sales, or when the card processor ends the subscription for another reason. | Remove access. |
+| `refund.created` | AgentaOS refunds one of your sales, after your refund request or on its own. The buyer gets the whole amount back. | Take back what the buyer got: access, a license key, a download. |
 | `dispute.created` | AgentaOS finds a new dispute on one of your sales. | Mark the order as disputed and reply to our dispute email with your evidence; AgentaOS answers the buyer's bank. |
 | `dispute.closed` | A dispute closes in your favor, or a bank inquiry closes without a chargeback. A lost dispute sends no event. | Clear the disputed mark on the order. |
 | `send.completed` | An outbound stablecoin send that you started is confirmed. | Mark the payout as paid. |
@@ -39,7 +40,7 @@ Each event type below lists every trigger in the platform. [Which action fires w
 </ResponseField>
 
 <ResponseField name="type" type="string">
-  One of `checkout.session.completed`, `checkout.session.bank_transfer_pending`, `send.completed`, `send.failed`, `subscription.created`, `subscription.renewed`, `subscription.payment_failed`, `subscription.updated`, `subscription.canceled`, `dispute.created`, `dispute.closed`, `account.updated`, or `webhook.test`. Switch on this to decide how to parse `data`.
+  One of `checkout.session.completed`, `checkout.session.bank_transfer_pending`, `send.completed`, `send.failed`, `subscription.created`, `subscription.renewed`, `subscription.payment_failed`, `subscription.updated`, `subscription.canceled`, `refund.created`, `dispute.created`, `dispute.closed`, `account.updated`, or `webhook.test`. Switch on this to decide how to parse `data`.
 </ResponseField>
 
 <ResponseField name="business" type="string">
@@ -70,6 +71,7 @@ Events describe money and account state, not every API call. An action that chan
 | [Give a subscriber credit](/api-reference/subscriptions/credits-create) | None | A renewal that the credit pays sends the usual renewal events. |
 | [Create a discount code](/api-reference/discount-codes/create) | None | |
 | [Stop a discount code](/api-reference/discount-codes/archive) | None | |
+| [Ask for a refund](/api-reference/transactions/refund-request) | None | `refund.created` fires later, when AgentaOS sends the refund. A declined request sends no event. |
 | [Void an invoice](/api-reference/invoices/void) | None | |
 | [Re-send the receipt email](/api-reference/invoices/send-receipt) | None | |
 | [Create a business](/api-reference/businesses/create) | None | `account.updated` fires later, when the business's verification changes. |
@@ -92,6 +94,10 @@ Events describe money and account state, not every API call. An action that chan
 | A failed renewal charge succeeds on a later retry | `checkout.session.completed` and `subscription.renewed`, the same as any renewal | On the next check after the charge. |
 | A scheduled cancel takes effect at the period end | `subscription.canceled` | On the next check after the period ends. |
 | A scheduled downgrade takes over at the period end | `subscription.updated` | On the next check after the period ends. |
+| A subscriber cancels, or undoes their cancel, on their [manage page](/api-reference/subscriptions/portal-session) | `subscription.updated` | Right away. |
+| A subscriber ends the subscription at once on their manage page, while a payment is failing | `subscription.canceled` | Right away. |
+| AgentaOS refunds a sale, after your refund request or on its own | `refund.created` | Right away, when the refund is sent. |
+| AgentaOS refunds a sale of a subscription that is still billing | `refund.created`, then `subscription.canceled` | `refund.created` right away. The refund ends the subscription at once, and `subscription.canceled` follows on the next check. |
 | A buyer's bank opens a chargeback | `dispute.created` | On the next dispute check. |
 | A chargeback closes in your favor | `dispute.closed` | On the next dispute check. |
 | A bank inquiry closes without a chargeback | `dispute.closed` with `status: "warning_closed"` | On the next dispute check. |
@@ -105,7 +111,7 @@ For the order of the subscription events, see [Event order for subscriptions](#e
 
 ## Which URL receives an event
 
-A `checkout.session.completed` event goes to one URL: the checkout's own `webhookUrl` if it has one, else its payment link's, else your account's webhook URL. The first one found is the only one that receives it. Every other event goes to your account's webhook URL. If no URL applies, AgentaOS sends nothing and shows no error.
+A `checkout.session.completed` event goes to one URL: the checkout's own `webhookUrl` if it has one, else its payment link's, else your account's webhook URL. The first one found is the only one that receives it. A `refund.created` event follows the same order, for the checkout the buyer paid through, so it reaches the system that received the sale. Every other event goes to your account's webhook URL. If no URL applies, AgentaOS sends nothing and shows no error.
 
 ## Delivery and retries
 
@@ -132,6 +138,7 @@ The same event can arrive more than once: after a retry, or when your server sto
 | `subscription.created`, `subscription.renewed`, `subscription.payment_failed`, `subscription.canceled` | The event `type`, `data.id` and `data.current_period_end` |
 | `subscription.updated` | None. Two updates in the same period, such as a cancel scheduled and then resumed, share the same `type`, `data.id` and `data.current_period_end`. Apply the event as the subscription's latest state instead of skipping it. |
 | `dispute.created`, `dispute.closed` | The event `type` and `data.dispute_id` |
+| `refund.created` | `data.transaction_id`. A sale is refunded once, but the same refund can be announced again under a new event `id`. |
 
 ## Event order for subscriptions
 
@@ -147,6 +154,7 @@ AgentaOS checks each subscription with the card processor on a schedule and send
 | A renewal charge fails | `subscription.payment_failed`, once, however many retries fail |
 | A failed renewal charge succeeds on a later retry | `checkout.session.completed` and `subscription.renewed`, with nothing that marks it as a retry |
 | A cancel is scheduled or resumed, or a plan changes | `subscription.updated` |
+| AgentaOS refunds one of the subscription's sales | `refund.created`, then `subscription.canceled`: the refund ends the subscription at once |
 | The subscription ends | `subscription.canceled` |
 
 The `checkout.session.completed` for a renewal, or for the first charge after a trial, has its own `session_id`. Its `metadata` is AgentaOS's own, not the metadata you set on the checkout, so your `metadata.customerId` is not on it. Match it to your user through `metadata.subscriptionId`, the subscription's `id`, which is also on the first checkout event. The `metadata` of a renewal, and of the first charge after a trial, also has `subscriptionCycle: true`.
@@ -378,7 +386,7 @@ The SDK's `CheckoutCompletedData` type differs from the wire body in two ways. I
 - **`subscription.renewed`**: a charge after the first one succeeds: a renewal, the first charge after a trial, or an upgrade's prorated charge. A renewal that a subscriber credit pays also fires it. The first period does not fire it.
 - **`subscription.payment_failed`**: the status becomes `past_due` or `unpaid`: a renewal charge fails, including the first charge after a trial. It fires once when the status first moves there; a move from `past_due` to `unpaid`, and every later failed retry, sends nothing more.
 - **`subscription.updated`**: a cancel is scheduled or resumed (`cancel_at_period_end`), an upgrade is applied (new `plan_name`, `link_id` and `amount_minor`), a downgrade is scheduled (`pending_plan` set), a scheduled downgrade is reverted (`pending_plan` null again), or a scheduled downgrade takes over at the period end.
-- **`subscription.canceled`**: the status becomes `canceled`: at the period end after a scheduled cancel, or when the card processor ends the subscription for another reason. No more charges follow.
+- **`subscription.canceled`**: the status becomes `canceled`: at the period end after a scheduled cancel, right away when AgentaOS refunds one of the subscription's sales, or when the card processor ends the subscription for another reason. No more charges follow.
 
 Subscription lifecycle events, delivered to your account's webhook URL. All five share the same `data` shape. For the order they arrive in, see [Event order for subscriptions](#event-order-for-subscriptions).
 
@@ -454,6 +462,37 @@ A dispute starts when a buyer's bank opens a chargeback on a sale, or first send
     "dispute_id": "dp_1P...",
     "status": "needs_response",
     "transaction_id": "8c7d6e5f-4a3b-2c1d-0e9f-8a7b6c5d4e3f",
+    "amount_minor": 4999,
+    "currency": "eur",
+    "livemode": true
+  }
+}
+```
+
+## `refund.created`
+
+**Fires when:** AgentaOS refunds one of your sales: after your [refund request](/mor/refunds-and-disputes#ask-for-a-refund), or a sale AgentaOS refunds on its own. The buyer gets the whole amount back. A declined request sends no event.
+
+Use it to take back what the buyer got, such as access, a license key or a download. A refund of a subscription sale also ends the subscription at once, and `subscription.canceled` follows. It goes to the same URL as the sale's `checkout.session.completed`: see [Which URL receives an event](#which-url-receives-an-event).
+
+`transaction_id` is the sale's transaction id: the sale's `checkout.session.completed` id without the `evt_` prefix. `session_id` is that event's `data.session_id`, so either one finds the order you fulfilled.
+
+<Expandable title="data fields" defaultOpen>
+  <ResponseField name="transaction_id" type="string">The refunded sale. Deduplicate on it.</ResponseField>
+  <ResponseField name="session_id" type="string | null">The checkout the buyer paid through, the same `session_id` its `checkout.session.completed` carried. `null` when the sale has no checkout on record.</ResponseField>
+  <ResponseField name="amount_minor" type="number">What went back to the buyer, in integer minor units, VAT included. `4999` = `€49.99`.</ResponseField>
+  <ResponseField name="currency" type="string">Lowercase ISO code, e.g. `"eur"`.</ResponseField>
+  <ResponseField name="livemode" type="boolean">`true` in live mode, `false` in test mode.</ResponseField>
+</Expandable>
+
+```json Example
+{
+  "id": "evt_6b2d9f0a1c3e5b7d",
+  "type": "refund.created",
+  "business": "9a8b7c6d-5e4f-3a2b-1c0d-9e8f7a6b5c4d",
+  "data": {
+    "transaction_id": "8c7d6e5f-4a3b-2c1d-0e9f-8a7b6c5d4e3f",
+    "session_id": "kR9pQwErTyUiOpAsDfGh",
     "amount_minor": 4999,
     "currency": "eur",
     "livemode": true

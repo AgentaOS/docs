@@ -13,9 +13,9 @@ Each payout comes with two PDF documents. The **payout statement** shows what th
 3. Scroll to **Payout runs**. Each row is one payout, with its date, its status (**Paid**, **In progress** or **Failed**), its amount, its **Fees**, and what was sent.
 4. Click **Statement** to download the payout statement. Click **Self-bill** to download the self-billed invoice.
 
-Each document gets its number the first time you download it. Until then, the row shows **Not yet issued**. Payout statement numbers start with `PS-` and self-billed invoice numbers start with `SBI-`.
+Each document gets its number on the day the payout is paid, in the order payouts are paid. Until then, the row shows **Not yet issued**. Payout statement numbers start with `PS-` and self-billed invoice numbers start with `SBI-`.
 
-To fetch them from your server, [list the payouts](/api-reference/payouts/list) and download each [payout statement](/api-reference/payouts/statement) and [self-billed invoice](/api-reference/payouts/self-billed-invoice) by the payout's `id`. A download by API issues the number the same way.
+To fetch them from your server, [list the payouts](/api-reference/payouts/list) and download each [payout statement](/api-reference/payouts/statement) and [self-billed invoice](/api-reference/payouts/self-billed-invoice) by the payout's `id`. A download by API returns the same numbered document.
 
 {/* TODO: add screenshots of the Payout runs list and the first page of a payout statement. No local account with a paid payout and neutral data exists yet. */}
 
@@ -43,7 +43,7 @@ These two lines appear only when a platform is involved. A business that no plat
 
 ### Totals
 
-- **Returned · Refunded sale** or **Returned · Charged back sale**: part of the payout paid back money owed on an earlier sale that was refunded or charged back. Each line names the sale. When there are returned lines, **Lines total** shows the sum of the sale lines above them.
+- **Returned · Refunded sale**, **Returned · Fee on refunded sale** or **Returned · Disputed sale**: part of the payout paid back money owed on an earlier sale: the sale amount of a refund, our fee on a refunded sale, or a disputed sale and its dispute fee. Each line names the sale. When there are returned lines, **Lines total** shows the sum of the sale lines above them.
 - **Payout fee**: our fee on the payout. See [Payouts](/payouts/overview#fees).
 - **Bank transfer fee**: the cost of the bank transfer, passed through at cost. It shows **Pending** until the transfer cost is known. A stablecoin payout shows **Wallet corridor fee** instead.
 - **Sent to your bank**: the amount after both fees. A stablecoin payout also shows **Delivered**: the amount in USDC or EURC.
@@ -67,10 +67,11 @@ The invoice shows:
 - **Supplier (you)**: your legal name, your address, and your VAT number if you have one.
 - **Buyer**: the AgentaOS legal entity, with its registration number and VAT number.
 - One line per sale that the payout covers, at the amount the payout paid for it. Released reserve shows as **Reserve release**.
-- **Subtotal**, then the deductions:
+- **Taxable amount (supply)**: the sum of the lines.
+- **Less amounts set off**, the deductions:
   - **Payout and transfer fees**: the payout fee and the bank transfer fee as one figure. A stablecoin payout shows **Payout fee** and **Wallet corridor fee** as two lines.
   - **Platform share retained for** a platform, when a platform manages your business.
-- **Total**: what reached your account.
+- **Amount payable**: the supply after the deductions. What reached your bank can differ from it: a payout can also pay back money owed on an earlier refund or dispute, and carry platform fees from businesses you manage. The payout statement lists both.
 
 The invoice is "accepted unless you notify us of a good-faith objection within five business days".
 
@@ -85,7 +86,7 @@ For a platform, the **Platform fees collected** section of the payout statement 
 ## Use them in your books
 
 - Match each payout on your bank statement to its payout statement with the **Bank reference**.
-- Record the self-billed invoice as your invoice to AgentaOS for the payout. Its total is the amount that reached your account.
+- Record the self-billed invoice as your invoice to AgentaOS for the payout. Its **Amount payable** is the value of your supply after the fees. The payout statement explains any difference from the amount that reached your account.
 - Use the payout statement for the detail behind the total: each sale, our commission, the fees, and anything returned.
 
 AgentaOS charges and pays the VAT on the sales to your buyers; that VAT is never yours. The self-billed invoice carries no VAT line: it records the value of your supply to AgentaOS (Aristokrates OÜ, Estonia), a company in Estonia. Your accountant books it as a sale to a customer in Estonia under your own country's rules.

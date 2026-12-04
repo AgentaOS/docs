@@ -40,6 +40,10 @@ While a request is open, AgentaOS holds that sale out of your payouts. This stop
 
 You cannot ask for a refund on a sale that is already refunded or in dispute. A disputed sale follows the dispute steps below.
 
+### Refunds AgentaOS makes without a request
+
+AgentaOS can refund a sale you did not ask about, for example after a fraud warning on the card, or when a buyer never got the product. You get an email with the subject "We refunded a €12.40 sale", with the amount of the sale and the reason. The refund costs you the same as one you ask for: see [Refunds and your balance](#refunds-and-your-balance).
+
 ### Refunds are always in full
 
 A refund returns the whole amount the buyer paid, VAT included. You cannot refund part of a sale.
@@ -57,7 +61,7 @@ A refund costs you the sale amount: what the buyer paid, less the VAT that Agent
 | Before its money reached you | The sale leaves your balance and is never paid out. The AgentaOS fee on it is not returned. |
 | After it was paid out | The sale amount comes out of your next payout: what you were paid for the sale, reserve included if it was released, plus the AgentaOS fee on it. |
 
-The payout statement shows the amount taken back as a **Returned · Refunded sale** line. See [Payout statements](/payouts/statements).
+The payout statement shows the amount taken back as a **Returned · Refunded sale** line, and our fee on it as a **Returned · Fee on refunded sale** line. See [Payout statements](/payouts/statements).
 
 ### If a platform manages your account
 
@@ -65,7 +69,7 @@ If a platform takes a share of your sales, the platform returns its share too. T
 
 ### Ask with the API
 
-Send `POST /gateway/transactions/{id}/refund-request` with the sale's id, signed with your secret key. The request follows the same steps as the button, in test and in live. There is no webhook for the outcome: the sale's `mor_status` becomes `refunded` on [List transactions](/api-reference/transactions/list). A refund does not cancel a subscription; cancel it separately, and it ends at period end. See [Ask for a refund](/api-reference/transactions/refund-request).
+Send `POST /gateway/transactions/{id}/refund-request` with the sale's id, signed with your secret key. The request follows the same steps as the button, in test and in live. When AgentaOS sends the refund, your webhook receives [`refund.created`](/webhooks/events#refund-created), and the sale's `mor_status` becomes `refunded` on [List transactions](/api-reference/transactions/list). A declined request sends no event. A refund of a subscription sale ends the subscription at once, and [`subscription.canceled`](/webhooks/events#subscription-events) follows. See [Ask for a refund](/api-reference/transactions/refund-request).
 
 ## Disputes and chargebacks
 
@@ -75,7 +79,7 @@ A dispute starts when a buyer asks their bank to reverse a charge. If the bank d
 
 - **An email** with the subject "A buyer wants their €12.40 back. We need a few things.", with the amount of your sale. When the bank sets a date for an answer, the email gives it.
 - **On the sale**, in the transaction list, the status **Disputed**.
-- **On your balance**, a **Paused (disputed)** row: "We dispute these for you. Back if we win." Open the row to see **Sales on hold** and **Dispute fees charged**.
+- **On your balance**, an **In dispute** row: "We dispute these for you." Open the row to see **Sales**, "Back if you win", and **Dispute fees charged**.
 
 The money from a disputed sale stays out of your payouts until the dispute ends. See [Payouts](/payouts/overview).
 
@@ -101,13 +105,13 @@ The sale shows **Charged back**, and its money does not come back. On the API th
 | Before the sale was paid to you | The sale amount, plus the dispute fee. The sale's money was never paid to you, so it leaves your balance, and the AgentaOS fee on it is not returned. |
 | After the sale was paid to you | The sale amount, plus the dispute fee. Any reserve AgentaOS still holds on that sale is applied first. |
 
-The dispute fee is €35 on a EUR sale and $35 on a USD sale, once per dispute, whether the dispute is won or lost. An inquiry from the buyer's bank costs the same €35 or $35, and the fee is not returned when the inquiry closes without a chargeback (`warning_closed` on the [`dispute.closed`](/webhooks/events) webhook). AgentaOS takes what you owe from your next payouts. The payout statement shows it as a **Returned · Charged back sale** line.
+The dispute fee is €35 on a EUR sale and $35 on a USD sale, once per dispute, whether the dispute is won or lost. An inquiry from the buyer's bank costs the same €35 or $35, and the fee is not returned when the inquiry closes without a chargeback (`warning_closed` on the [`dispute.closed`](/webhooks/events) webhook). AgentaOS takes what you owe from your next payouts. The payout statement shows it as a **Returned · Disputed sale** line.
 
 If a platform manages your account and a dispute opens after its share was paid, the platform returns that share. A share that was not paid yet is held, and it is never paid if you lose. The platform does not pay the dispute fee.
 
 ### How the reserve covers a chargeback
 
-New accounts have a **Reserve** row on the balance: "Safety hold on new accounts". AgentaOS holds back 10% of each sale and releases it 120 days after the sale, into your next payout. AgentaOS may set up to 15% for an account. The [Terms](https://agentaos.ai/terms#s9) set when an account moves to a smaller reserve or none. If a sale is refunded or charged back while its reserve is still held, AgentaOS applies that reserve first to what you owe.
+New accounts have a **Reserve** row on the balance, with a note such as "10% reserve for refunds and disputes. Released from" a date. AgentaOS holds back 10% of each sale and releases it 120 days after the sale, into your next payout. AgentaOS may set up to 15% for an account. The [Terms](https://agentaos.ai/terms#s9) set when an account moves to a smaller reserve or none. If a sale is refunded or charged back while its reserve is still held, AgentaOS applies that reserve first to what you owe.
 
 ## Costs at a glance
 
