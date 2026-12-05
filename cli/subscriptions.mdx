@@ -51,6 +51,7 @@ agenta subscriptions list [--limit <n>] [--code <code>] [--json]
       "customerName": null,
       "planName": "Pro plan",
       "billingInterval": "month",
+      "billingIntervalCount": 1,
       "status": "active",
       "unitAmountMinor": 1999,
       "currency": "EUR",
@@ -116,7 +117,7 @@ agenta subscriptions change-plan <id> --to <linkId> [--dry-run] [--json]
   Subscription ID.
 </ParamField>
 <ParamField query="--to" type="string" required>
-  The ID of the target subscription product (`agenta products list`). It must be a subscription product in the same currency and billing interval as the current plan, and a different one.
+  The ID of the target subscription product (`agenta products list`). It must be a subscription product in the same currency and with the same billing period as the current plan (the same interval and count), and a different one.
 </ParamField>
 <ParamField query="--dry-run" type="boolean" default="false">
   Print the quote and apply nothing.
