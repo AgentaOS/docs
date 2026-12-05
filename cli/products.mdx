@@ -4,7 +4,7 @@ description: "Create and list products and subscription plans from the terminal.
 icon: "box"
 ---
 
-A **product** is a reusable, shareable checkout with a fixed price: one-time, or a subscription plan billed monthly or yearly. It is the same object the dashboard calls a product and the API calls a payment link. Create it once; every buyer uses the same one. Creating the first product is the merchant's first go-live milestone.
+A **product** is a reusable, shareable checkout with a fixed price: one-time, or a subscription plan billed every week, month or year, or every few weeks or months. It is the same object the dashboard calls a product and the API calls a payment link. Create it once; every buyer uses the same one. Creating the first product is the merchant's first go-live milestone.
 
 Requires `agentaos` 2.1 or newer (`npm install -g agentaos@latest`).
 
@@ -12,7 +12,7 @@ Requires `agentaos` 2.1 or newer (`npm install -g agentaos@latest`).
 
 ```bash
 agenta products create --name <name> -a <amount> [-c <currency>] [-d <description>] \
-  [--subscription --interval month|year [--trial-days <n>]] \
+  [--subscription --interval week|month|year [--interval-count <n>] [--trial-days <n>]] \
   [--success-url <https-url>] [--cancel-url <https-url>] [--json]
 ```
 
@@ -31,8 +31,11 @@ agenta products create --name <name> -a <amount> [-c <currency>] [-d <descriptio
 <ParamField query="--subscription" type="boolean" default="false">
   Recurring plan instead of a one-time product. Needs `--interval`.
 </ParamField>
-<ParamField query="--interval" type="'month' | 'year'">
+<ParamField query="--interval" type="'week' | 'month' | 'year'">
   Billing cadence for a plan.
+</ParamField>
+<ParamField query="--interval-count" type="number" default="1">
+  How many weeks, months or years pass between charges. `--interval month --interval-count 3` bills every 3 months. A plan bills at least once a year: up to 52 weeks, 12 months or 1 year.
 </ParamField>
 <ParamField query="--trial-days" type="number">
   Free-trial length, 1 to 730 days. Plans only. The buyer's card is saved with nothing due today; the first charge happens when the trial ends.
@@ -58,6 +61,7 @@ agenta products create --name "Pro" -a 29 -c EUR --subscription --interval month
   "name": "Pro",
   "type": "subscription",
   "billingInterval": "month",
+  "billingIntervalCount": 1,
   "amount": 29,
   "currency": "EUR",
   "status": "active",
@@ -92,8 +96,8 @@ agenta products list [--limit <n>] [--json]
   "total": 2,
   "hasMore": false,
   "items": [
-    { "id": "ebc045bf-…", "name": "Pro (annual)", "type": "subscription", "billingInterval": "year", "amount": 290, "currency": "EUR", "status": "active", "checkoutUrl": "https://app.agentaos.ai/pay/v6wN…", "successUrl": null, "cancelUrl": null },
-    { "id": "7e0f2852-…", "name": "Launch Kit", "type": "one_time", "billingInterval": null, "amount": 49, "currency": "EUR", "status": "active", "checkoutUrl": "https://app.agentaos.ai/pay/AgaG…", "successUrl": null, "cancelUrl": null }
+    { "id": "ebc045bf-…", "name": "Pro (annual)", "type": "subscription", "billingInterval": "year", "billingIntervalCount": 1, "amount": 290, "currency": "EUR", "status": "active", "checkoutUrl": "https://app.agentaos.ai/pay/v6wN…", "successUrl": null, "cancelUrl": null },
+    { "id": "7e0f2852-…", "name": "Launch Kit", "type": "one_time", "billingInterval": null, "billingIntervalCount": 1, "amount": 49, "currency": "EUR", "status": "active", "checkoutUrl": "https://app.agentaos.ai/pay/AgaG…", "successUrl": null, "cancelUrl": null }
   ]
 }
 ```

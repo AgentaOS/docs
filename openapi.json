@@ -3358,6 +3358,7 @@
           "seller_mode": "mor",
           "type": "one_time",
           "billing_interval": null,
+          "billing_interval_count": 1,
           "environment": "live",
           "checkoutUrl": "https://app.agentaos.ai/pay/mZrESFyR7RC9RPsJfZCVkg",
           "sellerMode": "mor",
@@ -3840,10 +3841,17 @@
           "billingInterval": {
             "type": "string",
             "enum": [
+              "week",
               "month",
               "year"
             ],
             "description": "Required when `type` is `subscription`, must be omitted for `one_time`."
+          },
+          "billingIntervalCount": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1,
+            "description": "How many weeks, months or years pass between charges. A plan bills at least once a year: up to 52 weeks, 12 months or 1 year. A client that reads only billingInterval sees an every-3-months plan as monthly. Must be omitted for `one_time`."
           },
           "trialPeriodDays": {
             "type": "integer",
@@ -3960,9 +3968,16 @@
           "billingInterval": {
             "type": "string",
             "enum": [
+              "week",
               "month",
               "year"
-            ]
+            ],
+            "description": "Sent without `billingIntervalCount`, the plan bills every one of it. Refused with 409 while the plan has running subscribers and the period would change."
+          },
+          "billingIntervalCount": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "How many weeks, months or years pass between charges. A plan bills at least once a year: up to 52 weeks, 12 months or 1 year. A client that reads only billingInterval sees an every-3-months plan as monthly. Sent without `billingInterval`, it changes the count only."
           },
           "trialPeriodDays": {
             "type": "integer",
@@ -4144,10 +4159,17 @@
               "null"
             ],
             "enum": [
+              "week",
               "month",
               "year",
               null
             ]
+          },
+          "billing_interval_count": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1,
+            "description": "How many weeks, months or years pass between charges. A plan bills at least once a year. A client that reads only billing_interval sees an every-3-months plan as monthly. Always 1 on a one-time product."
           },
           "trial_period_days": {
             "type": [
@@ -4220,6 +4242,7 @@
           "seller_mode",
           "type",
           "billing_interval",
+          "billing_interval_count",
           "environment",
           "checkoutUrl",
           "sellerMode",
@@ -4277,6 +4300,10 @@
                   "null"
                 ],
                 "description": "On a test product that was copied to live: the live copy's id. `null` otherwise."
+              },
+              "billingPeriodLocked": {
+                "type": "boolean",
+                "description": "`true` when the plan has running subscribers, so its billing period cannot be changed. Always `false` on a one-time product."
               }
             },
             "required": [
@@ -4873,10 +4900,16 @@
               "null"
             ],
             "enum": [
+              "week",
               "month",
               "year",
               null
             ]
+          },
+          "billingIntervalCount": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "How many weeks, months or years pass between charges. A plan bills at least once a year: up to 52 weeks, 12 months or 1 year. A client that reads only billingInterval sees an every-3-months plan as monthly."
           },
           "status": {
             "type": "string",
@@ -5005,6 +5038,7 @@
           "customerName",
           "planName",
           "billingInterval",
+          "billingIntervalCount",
           "status",
           "unitAmountMinor",
           "currency",
@@ -5042,7 +5076,7 @@
               },
               "mrr": {
                 "type": "array",
-                "description": "One entry per currency. A yearly plan counts as a twelfth of its price a month.",
+                "description": "One entry per currency. Every plan counts as its price per month: a yearly plan as a twelfth, a weekly plan as 52 twelfths, a plan billed every 3 months as a third.",
                 "items": {
                   "type": "object",
                   "properties": {

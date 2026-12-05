@@ -41,8 +41,12 @@ console.log(link.checkoutUrl);
   See [One-time vs subscription](#one-time-vs-subscription) below.
 </ParamField>
 
-<ParamField body="billingInterval" type="'month' | 'year'">
+<ParamField body="billingInterval" type="'week' | 'month' | 'year'">
   **Required when `type: 'subscription'`, omit otherwise.**
+</ParamField>
+
+<ParamField body="billingIntervalCount" type="number" default="1">
+  How many weeks, months or years pass between charges. `billingInterval: 'month'` with `billingIntervalCount: 3` bills every 3 months. A plan bills at least once a year: up to 52 weeks, 12 months or 1 year. Subscription links only.
 </ParamField>
 
 <ParamField body="trialPeriodDays" type="number">
@@ -111,10 +115,11 @@ const link = await agentaos.paymentLinks.create({
       currency: 'EUR',
       description: 'Pro plan: monthly',
       type: 'subscription',
-      billingInterval: 'month', // 'month' | 'year', required
+      billingInterval: 'month', // 'week' | 'month' | 'year', required
+      // billingIntervalCount: 3, // optional: bills every 3 months
     });
     ```
-    A buyer paying this link creates a [`Subscription`](/sdk/pay-subscriptions) that bills every `billingInterval` going forward. Subscriptions bill through the merchant of record (card and bank), so this requires a verified account; wallet-only, on-chain accounts can't create subscription links.
+    A buyer paying this link creates a [`Subscription`](/sdk/pay-subscriptions) that bills on the plan's period going forward: every `billingIntervalCount` of the `billingInterval`. Subscriptions bill through the merchant of record (card and bank), so this requires a verified account; wallet-only, on-chain accounts can't create subscription links.
   </Tab>
 </Tabs>
 
@@ -128,7 +133,9 @@ const link = await agentaos.paymentLinks.create({
 <ResponseField name="status" type="'active' | 'cancelled'" />
 <ResponseField name="sellerMode" type="'mor' | 'crypto'">How this link settles.</ResponseField>
 <ResponseField name="type" type="'one_time' | 'subscription'" />
-<ResponseField name="billingInterval" type="'month' | 'year' | null">`null` for one-time links.</ResponseField>
+<ResponseField name="billingInterval" type="'week' | 'month' | 'year' | null">`null` for one-time links.</ResponseField>
+<ResponseField name="billingIntervalCount" type="number">How many `billingInterval` units pass between charges. A plan billed every 3 months is `'month'` and `3`. `1` for one-time links. Read it together with `billingInterval`.</ResponseField>
+<ResponseField name="billingPeriodLocked" type="boolean">On `retrieve()` only. `true` when the plan has subscribers, so its billing period cannot be changed.</ResponseField>
 <ResponseField name="trialPeriodDays" type="number | null">Free-trial length in days; `null` when there is no trial.</ResponseField>
 <ResponseField name="checkoutUrl" type="string">Shareable payment URL.</ResponseField>
 <ResponseField name="metadata" type="object" />
@@ -153,6 +160,7 @@ const link = await agentaos.paymentLinks.create({
   "sellerMode": "mor",
   "type": "one_time",
   "billingInterval": null,
+  "billingIntervalCount": 1,
   "checkoutUrl": "https://app.agentaos.ai/pay/7rr6S9ml4BMp829wV5WeAA",
   "metadata": {},
   "checkoutFields": [],

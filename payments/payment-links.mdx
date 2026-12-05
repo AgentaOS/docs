@@ -5,7 +5,7 @@ description: "Create a product in the dashboard, share its buyer link, and get p
 icon: "link"
 ---
 
-A product is one thing you sell at one price. It is a one-time payment or a subscription billed monthly or yearly. Every product has a buyer link, a public URL in the shape `https://app.agentaos.ai/pay/…`. You share that link, and each buyer who opens it gets their own checkout. One link can be paid any number of times.
+A product is one thing you sell at one price. It is a one-time payment or a subscription billed every week, month or year, or every few weeks or months. Every product has a buyer link, a public URL in the shape `https://app.agentaos.ai/pay/…`. You share that link, and each buyer who opens it gets their own checkout. One link can be paid any number of times.
 
 AgentaOS is the merchant of record on every sale. Buyers pay by card, and on EUR sales also by bank transfer. The checkout asks for the buyer's country, adds the correct VAT, and issues the invoice. You do not register for VAT in the buyer's country. See [How merchant of record works](/mor/how-it-works).
 
@@ -25,7 +25,7 @@ The API calls a product a payment link. Both names mean the same object, and the
     Under **Details**, enter the **Product name** and a **Description**. Add a **Product image** if you want one. The buyer sees all three on the checkout. The image runs across the top of the checkout summary, 190 px tall and cropped to fill, so use a landscape image of about 2.3:1, for example 1200 × 520, with the subject centred: a PNG, JPG or WebP under 2 MB, served over HTTPS.
   </Step>
   <Step title="Set the price">
-    Under **Pricing**, enter the price and pick **EUR** or **USD**. Choose **One-time** or **Subscription**. For a subscription, pick **Monthly** or **Yearly**.
+    Under **Pricing**, enter the price and pick **EUR** or **USD**. Choose **One-time** or **Subscription**. For a subscription, set **Billed every**: a number, and **Week**, **Month** or **Year**. See [Billing period](/payments/subscriptions#billing-period).
   </Step>
   <Step title="Set a redirect (optional)">
     Under **After payment**, click **+ Redirect buyers after payment**. Enter a **Success URL** and a **Cancel URL**.
@@ -122,7 +122,7 @@ You can create and manage products with the SDK, the CLI, or the REST API. The f
 
 ### One-time vs. subscription
 
-A product is `type: 'one_time'` by default. Every payment is independent, and the link can be paid any number of times. Set `type: 'subscription'` to make a recurring plan. A subscription needs a `billingInterval`.
+A product is `type: 'one_time'` by default. Every payment is independent, and the link can be paid any number of times. Set `type: 'subscription'` to make a recurring plan. A subscription needs a `billingInterval`: `'week'`, `'month'` or `'year'`. To bill every several of them, add `billingIntervalCount`: `'month'` with `3` bills every 3 months. A plan bills at least once a year.
 
 ```typescript
 const plan = await agentaos.paymentLinks.create({
@@ -130,7 +130,7 @@ const plan = await agentaos.paymentLinks.create({
   currency: 'EUR',
   name: 'Pro plan, monthly',
   type: 'subscription',
-  billingInterval: 'month', // 'month' | 'year'
+  billingInterval: 'month', // 'week' | 'month' | 'year'
   trialPeriodDays: 14, // optional, 1 to 730
 });
 ```
