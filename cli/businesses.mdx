@@ -132,14 +132,20 @@ Filing a client's verification with `agenta verify submit … --business <id>` i
 This is the same verification any account submits, sent as the business. We record it as filed by the platform, and our reviewers see that. File only what your client confirmed to you.
 
 ```bash
-agenta verify submit --entity business --legal-name "ClientCo GmbH" \
-  --registration-number "HRB 123456" --country DE \
-  --street "Hauptstrasse 1" --city Berlin --postal 10115 \
+agenta verify submit --entity business --country DE \
   --url https://clientco.com --description "Scheduling software for clinics" \
   --accept-declaration --business <id>
 ```
 
-Run `agenta verify declaration` first to read what `--accept-declaration` attests to. See [Verify](/cli/verify) for every flag.
+Run `agenta verify declaration` first to read what `--accept-declaration` accepts. The legal name and the address are not typed: they come from your client's ID check. Only your client can do that check, so the command ends with the command for their link:
+
+```bash Output
+  Sent.
+  One step left: a quick ID check, about 3 minutes. Have your ID and your phone ready.
+  Next: your client does the ID check. agenta businesses id-link <id> prints their link.
+```
+
+See [Verify](/cli/verify) for every flag.
 
 <Tip>
 Add `--json` to any command for a single JSON object, e.g. `agenta businesses create … --json` returns `business`, `inviteToken` and `inviteUrl`.

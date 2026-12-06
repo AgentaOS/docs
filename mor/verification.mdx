@@ -1,17 +1,20 @@
 ---
 title: "Verify your business"
-description: "The two checks before real money moves: the business review unlocks live sales, and the identity check unlocks payouts."
+description: "The three things we need before real money moves: a test payment, what you sell, and your ID check."
 icon: "id-card"
 ---
 
-Verification has two parts. The **business review** (KYB, short for know your business) checks your business and what it sells, and it must be approved before you take live card and bank payments. The **identity check** (KYC, short for know your customer) confirms the person we pay with a photo of an ID document, and it must pass before your first payout. Test mode needs neither, so you can build and test everything first.
+To accept live card and bank payments we need three things from you, in this order. Test mode needs none of them, so you can build and test everything first.
 
-| Check | What it unlocks | Where you start it | Who does it |
-|---|---|---|---|
-| Business review | Live card and bank payments | **Go live** in the sidebar, the **Verify your business** row | An owner or admin of the account |
-| Identity check | Payouts | **Home** or **Balances**, in live mode | An owner or admin of the account |
+| Thing | What it is |
+|---|---|
+| Test payment | One payment in test mode, so you see a payment go through before real ones do |
+| What you sell | Your website and what you sell, with our badge on the page. This is the **business review** (KYB, short for know your business) |
+| ID check | A photo of your ID and a selfie, for the person or the company we pay. This is the **identity check** (KYC, short for know your customer) |
 
-The identity check runs once. When it passes, it covers every later payout.
+You do them on **Go live** in the dashboard sidebar, or from the terminal with [`agenta verify`](/cli/verify). Each one opens once the one before is done. We approve your business when all three are in. An owner or admin of the account files what you sell and does the ID check. The ID check is done in person: nobody can do it for you.
+
+The identity check runs once. When it passes, it covers every later payout. A business that was approved without an identity check does it before its first payout: see [The identity check](#the-identity-check).
 
 ## The business review
 
@@ -60,6 +63,8 @@ Each decision also comes by email. The subject line tells you which one it is:
 ## The identity check
 
 The identity check confirms who we pay. It exists only in live mode, because only a live payout sends real money. An owner or admin of the account completes it. A team member with a lower role cannot start it.
+
+For a new application, the identity check is the third thing on **Go live**: it opens right after you file what you sell, and we approve you once it has passed. The parts below on starting the check from **Home** and **Balances** are for a business that was approved without one, which does the check before its first payout.
 
 ### Documents for the check
 
@@ -127,7 +132,8 @@ A business that a [platform](/connect/overview) manages goes through the same tw
 
 ## From code
 
-- **Business review**: `agenta verify` submits it, shows its status, and sends it back after changes. See [Verify](/cli/verify).
+- **What you sell, and your ID check**: `agenta verify submit` files what you sell and prints the link to your ID check, which only you can do. `agenta verify status` shows where your verification stands and the next step. See [Verify](/cli/verify).
+- **Through an AI agent**: an agent connected over MCP files the same answers. For your ID check it gives you the **Go live** page of the dashboard, where you open the check. See [MCP setup](/mcp/setup).
 - **Identity check for a client**: a platform gets the client's link with a live key. See [Create a verification link](/api-reference/businesses/verification-link).
 
 ## Next steps

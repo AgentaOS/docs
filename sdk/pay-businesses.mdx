@@ -177,14 +177,14 @@ await clientco.paymentLinks.list();
 
 ```typescript
 await agentaos.checkouts.create({ amount: 49, currency: 'EUR' }, { business: biz.id });
-await agentaos.accountReview.submit(details, { business: biz.id });
+await agentaos.accountReview.submitVerification(product, { business: biz.id });
 await agentaos.invoices.list({ limit: 20 }, { business: biz.id });
 ```
 
 Either way the SDK sends the id in the `AgentaOS-Account` header. Leave it out to act as yourself. A business you do not manage returns `403 You cannot act as this business.`, the same answer for an id that does not exist.
 
 <Tip>
-Filing a client's verification with `accountReview.submit(…, { business })` is recorded as filed by the platform. Only your client can complete the identity check: send them the link from `createVerificationLink`.
+Filing a client's verification with `accountReview.submitVerification(…, { business })` is recorded as filed by the platform. Only your client can complete the identity check: send them the link from `createVerificationLink`.
 </Tip>
 
 ### File a client's verification
@@ -196,26 +196,28 @@ We record it as filed by the platform, and our reviewers see that. File only wha
 </Warning>
 
 ```typescript
-await agentaos.accountReview.submit(
+// Who gets paid: a company, or a person in their own name. Saved first, because the
+// client's identity check is a company's or a person's by it.
+await agentaos.accountReview.saveEntity(
+  { entityType: 'business', country: 'DE' },
+  { business: biz.id },
+);
+
+// What they sell, and the four statements your client accepted.
+await agentaos.accountReview.submitVerification(
   {
-    entityType: 'business',
-    legalName: 'ClientCo GmbH',
-    registrationNumber: 'HRB 123456',
-    taxCountry: 'DE',
-    address: { street: 'Hauptstrasse 1', city: 'Berlin', postal: '10115', country: 'DE' },
+    productSource: 'page',
     productUrl: 'https://clientco.com',
     productDescription: 'Scheduling software for clinics',
-    checklist: {
-      prohibited_ok: true,
-      checklist_ack: true,
-      cooldown_ack: true,
-      privacy_ok: true,
-      tos_ok: true,
-    },
+    declarationAccepted: true,
   },
   { business: biz.id },
 );
 ```
+
+The legal name and the address are not sent: they come from your client's identity check. Another app of your own company skips `saveEntity`: its company is who gets paid.
+
+`accountReview.submit()`, with a typed legal name and address, is the older route and is deprecated.
 
 See [Account review](/mor/account-review) for what we check.
 
