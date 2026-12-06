@@ -107,7 +107,7 @@ const { open } = useAgentaOSCheckout();
 **An event is never proof of payment.** Unlock access from the [webhook](/payments/webhooks) or `checkouts.retrieve(sessionId)`, and handle `checkout.completed` once per `sessionId`: a reload of a finished checkout sends it again.
 </Warning>
 
-`not_loaded` after 10 seconds usually means the page's site is not on the business's approved sites.
+`not_loaded` means the checkout did not answer within 10 seconds. On a slow connection the checkout can still load after that, and its events then arrive as usual, so keep the frame on screen. If it never loads, check that the page's site is on the business's approved sites.
 
 ## Payment methods in a frame
 
