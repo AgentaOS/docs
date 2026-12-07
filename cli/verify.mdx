@@ -1,10 +1,10 @@
 ---
 title: "Verify"
-description: "Submit your business verification from the terminal, check where it stands, and send it back after changes."
+description: "File what you sell from the terminal, get the link to your ID check, and see where your verification stands."
 icon: "id-card"
 ---
 
-`agenta verify` submits your business verification. A person reviews it, and once your business is verified you can accept live payments. Test payments work before that.
+`agenta verify` files your business verification. To accept live payments we need three things from you, in this order: a test payment, what you sell, and your ID check. `agenta verify submit` files what you sell and prints the link to your ID check. The ID check is the one step only you can do. Test payments work before any of this.
 
 ```bash
 agenta verify status
@@ -14,16 +14,34 @@ agenta verify status
 
 | Command | What it does |
 |---|---|
-| `agenta verify declaration` | The five statements you attest to when you submit. |
-| `agenta verify submit …` | Submit business verification. |
-| `agenta verify status` | Where your verification stands. |
-| `agenta verify resubmit` | Send it back for review after the changes AgentaOS asked for. |
+| `agenta verify declaration` | The four statements you accept when you file. |
+| `agenta verify submit …` | File what you sell, and get the link to your ID check. |
+| `agenta verify status` | Where your verification stands, and the next step. |
+| `agenta verify resubmit` | Send it back to us after you do what we asked. |
 
 Every command takes `--json` for one JSON object, and `--business <id>` to act as a [business you manage](/cli/businesses).
 
+The sentences these commands print about your verification are the same ones the dashboard shows on the **Go live** page.
+
+## Make a test payment first
+
+A filing is refused until one payment exists in test mode. Create a checkout, open its link, and pay with a [test card](/getting-started/test-mode).
+
+```bash
+agenta pay checkout -a 50
+```
+
+If you file before that, nothing is sent:
+
+```bash Output
+  Nothing was sent.
+  Start with a test payment. Once you know how it fits your store or SaaS, move on to live payments.
+  Next: a test payment. agenta pay checkout -a 50 creates one; pay it with a test card.
+```
+
 ## Declaration
 
-Read the five statements before you submit. `--accept-declaration` on `verify submit` attests to all five.
+Read the four statements before you file. `--accept-declaration` on `verify submit` accepts all four.
 
 ```bash
 agenta verify declaration
@@ -31,118 +49,171 @@ agenta verify declaration
 
 ```bash Output
   Submitting verification attests that:
-    - My pricing is visible before checkout, not after.
-    - My product name doesn't borrow someone else's brand.
-    - Any reviews or user counts on my site are real.
-    - My site has a public Privacy Policy and Terms.
-    - My product isn't built for spam, fraud or harassment.
+    - My buyers get what they pay for, at the price and on the date I promise.
+    - I don't sell anything on the not-supported list.
+    - Reviews and numbers I show buyers are real.
+    - What I told you is true, I can act for this business, and I accept the seller terms.
 
-  Not supported (we do not sell these): Adult content, Gambling, Weapons, Drugs & supplements, Financial advice, Counterfeit goods, Data scraping, Engagement farming.
+  Not supported (we do not sell these): Adult content, Gambling, Weapons, Drugs and supplements, Financial advice, Counterfeit goods, Data scraping, Engagement farming.
   An application for one of these is refused, not reviewed.
   If one turns out not to be true, we stop payouts and may close the account. A review rejected for a prohibited product or fraud cannot be resubmitted for three months.
+  Seller terms: https://agentaos.ai/terms
 ```
 
 <Warning>
-If an agent runs this for you, it reads the statements to you and you confirm each one. Only you can attest to them.
+If an agent runs this for you, it reads the statements to you and you confirm each one. Only you can accept them.
 </Warning>
 
 ## Submit
 
 ```bash
-agenta verify submit --legal-name <name> --registration-number <number> --country <code> --street <street> --city <city> --url <url> --accept-declaration [options]
+agenta verify submit --entity <business|individual> --url <url> --description <text> --accept-declaration [options]
 ```
 
-The command checks every required flag before it sends anything. If flags are missing, it names all of them in one message:
+You never type your legal name or your address: they come from the ID check.
+
+The command checks every answer before it sends anything. If answers are missing, it names all of them in one message:
 
 ```bash Output
-  ✕ Missing required flags: --legal-name, --country, --street, --city, --url, --registration-number, --accept-declaration. Run verify declaration to read what --accept-declaration attests to.
+  ✕ Missing required flags: --business-name, --entity, --url or --no-website, --description, --accept-declaration. Run verify declaration to read what --accept-declaration attests to.
 ```
 
-<ParamField query="--entity" type="string" default="business">
-  `business` or `individual`.
+<ParamField query="--business-name" type="string">
+  The name buyers see. Required while your business is still named by your sign-up email.
 </ParamField>
-<ParamField query="--legal-name" type="string" required>
-  The registered company name, or your full legal name.
+<ParamField query="--entity" type="string">
+  Who gets paid: `business` for a company, `individual` for you in your own name. Required until it is saved. Your ID check is a company's or a person's by this choice.
 </ParamField>
-<ParamField query="--registration-number" type="string">
-  The company registration number. Required when `--entity` is `business`.
+<ParamField query="--country" type="string">
+  A two-letter code, e.g. `EE`: where the company is registered, or where you live. Required with `--entity individual` when your account has no country yet.
 </ParamField>
-<ParamField query="--display-name" type="string">
-  The name buyers see on their statement. Defaults to `--legal-name`.
+<ParamField query="--tax-number" type="string">
+  Your tax number, when you are paid in your own name. Optional.
 </ParamField>
-<ParamField query="--country" type="string" required>
-  The country of registration, two-letter code, e.g. `EE`.
+<ParamField query="--url" type="string">
+  The page where you sell it, e.g. `https://example.com`. Pass this or `--no-website`.
 </ParamField>
-<ParamField query="--street" type="string" required>
-  The registered address.
+<ParamField query="--no-website" type="boolean">
+  You have no website: you invoice named clients.
 </ParamField>
-<ParamField query="--city" type="string" required>
-  The city.
-</ParamField>
-<ParamField query="--postal" type="string">
-  The postal code.
-</ParamField>
-<ParamField query="--address-country" type="string">
-  The country of the address, two-letter code. Defaults to `--country`.
-</ParamField>
-<ParamField query="--url" type="string" required>
-  Your product's page on your own site, e.g. `https://example.com`.
-</ParamField>
-<ParamField query="--description" type="string">
-  One sentence on what your product does.
+<ParamField query="--description" type="string" required>
+  What you sell, in a few words.
 </ParamField>
 <ParamField query="--category" type="string">
   `saas`, `digital`, `services`, `marketplace`, `physical` or `other`.
 </ParamField>
-<ParamField query="--delivery" type="string">
-  How buyers get what they pay for: `instant_digital`, `email_delivery`, `subscription_access`, `manual`, `scheduled_service`, `physical_shipped` or `other`.
-</ParamField>
-<ParamField query="--volume" type="string">
-  Your sales volume band: `under_1k`, `1k_10k`, `10k_50k` or `over_50k`.
-</ParamField>
-<ParamField query="--customers" type="boolean">
-  You already have paying customers.
-</ParamField>
-<ParamField query="--usage-claims" type="boolean">
-  Your site shows reviews or user counts.
-</ParamField>
 <ParamField query="--accept-declaration" type="boolean" required>
-  Attest to the five statements in `agenta verify declaration`.
+  Accept the four statements in `agenta verify declaration`.
 </ParamField>
 
 ```bash
 agenta verify submit \
-  --legal-name "Acme OÜ" --registration-number 12345678 \
-  --country EE --street "Sepapaja 6" --city Tallinn --postal 15551 \
+  --business-name "Acme" --entity business \
   --url https://example.com --description "Invoicing for freelancers" \
-  --category saas --delivery instant_digital --volume under_1k \
-  --accept-declaration
+  --category saas --accept-declaration
 ```
 
 ```bash Output
-  Your business verification is with us; a person reviews it, usually within 24 to 48 hours.
-  Nothing to do until we write back. verify status tells you where it has got to.
+  Sent.
+  Business name: Acme.
+  One step left: your ID check
+  This last step is yours. Open this link and check your ID. Your AI assistant cannot do it for you.
+  https://…
+  About 3 minutes. Have your ID and your phone ready.
 ```
 
 ```json --json
 {
   "verification": {
     "state": "in_review",
-    "label": "In review",
-    "submitted": true,
-    "reviewedBy": "a person, usually within 24 to 48 hours"
-  }
+    "step": "id_check",
+    "label": "ID check needed",
+    "line": "One step left: a quick ID check, about 3 minutes. Have your ID and your phone ready.",
+    "heldReason": null,
+    "rejectReason": null,
+    "cooldownUntil": null,
+    "changesRequested": [],
+    "submitted": true
+  },
+  "goLive": {
+    "heading": "One step left: your ID check",
+    "line": "About 3 minutes. Have your ID and your phone ready."
+  },
+  "idCheck": {
+    "url": "https://…",
+    "onlyThePerson": true,
+    "say": "This last step is yours. Open this link and check your ID. Your AI assistant cannot do it for you."
+  },
+  "business": { "id": "0b7c6a2e-4f1d-4e8a-9c3b-2d5e7f9a1b04", "name": "Acme" }
 }
 ```
 
-A submitted application cannot be edited. If you run `verify submit` again, nothing is sent:
+### Your ID check
+
+Open the link with your ID and your phone ready. The check is yours alone: an agent that ran the command gives you the link and stops there.
+
+<Warning>
+The link works for whoever opens it, and the person who completes the check is taken as the business. Do not pass it on.
+</Warning>
+
+To get the link back, run `agenta verify submit` again with no flags. Nothing new is filed:
 
 ```bash Output
-  Nothing was sent: your verification is already on file (in review).
-  Nothing to do until we write back.
+  One step left: your ID check
+  This last step is yours. Open this link and check your ID. Your AI assistant cannot do it for you.
+  https://…
+  About 3 minutes. Have your ID and your phone ready.
 ```
 
-If you run a platform, `agenta verify submit … --business <id>` files your client's verification for them. AgentaOS records that the platform filed it.
+Once you have sent your check, the command prints where it stands and no link.
+
+### Who gets paid
+
+`--entity` is saved once. To switch between a company and your own name afterwards, use **Go live** in the dashboard. You can pass a new `--country` or `--tax-number` with a filing to correct them.
+
+### Your website badge
+
+When you file a website, we look for your badge on it. You can file without it, and we approve once it is there. While it is missing, the command prints the badge to paste:
+
+```bash Output
+  Add this badge to your page. We approve once it is there.
+  <a href="…">…</a>
+```
+
+Add it to your page. After your ID check, run `agenta verify submit --accept-declaration`: the filing looks at the page again.
+
+### When we ask you to change something
+
+`agenta verify status` lists what we asked. Answer it with `verify submit` and only the answer that changed. The answers you filed before are reused, and you accept the four statements again:
+
+```bash
+agenta verify submit --url https://example.com/pricing --accept-declaration
+```
+
+When we asked about what you sell, pass `--description` again. When we asked about who gets paid, pass `--country`. When we asked for another business name, pass `--business-name`, then run `agenta verify resubmit`. A question is answered by email, and `agenta verify resubmit` then sends your verification back to us.
+
+### While we check
+
+Run again while we are checking, on hold, or after you are verified, the command sends nothing and prints where your verification stands:
+
+```bash Output
+  Nothing was sent.
+  Your details are in review. Nothing to do now. We'll email you by Tuesday 8 December.
+```
+
+### For a business you manage
+
+If you run a platform, `agenta verify submit … --business <id>` files your client's verification for them. AgentaOS records that the platform filed it. Only your client can do their ID check, so the command ends with the command for their link:
+
+```bash Output
+  Sent.
+  One step left: a quick ID check, about 3 minutes. Have your ID and your phone ready.
+  Next: your client does the ID check. agenta businesses id-link 7c2e1d3f-9b5e-4d8c-0f32-4a7b8e9d0c21 prints their link.
+```
+
+### Through the MCP server
+
+The tool `agenta_verify_submit` files the same answers. An MCP connection signs in with an API key, and an ID check is opened for a signed-in person only. So the tool returns the **Go live** page of the dashboard in `idCheck.url`: open it and start your ID check there. The tool does not name your business: you name it in the dashboard.
 
 ## Status
 
@@ -151,34 +222,47 @@ agenta verify status
 ```
 
 ```bash Output
-  Your business verification is with us; nothing to do until we write back.
+  One step left: a quick ID check, about 3 minutes. Have your ID and your phone ready.
+  Next: your ID check. agenta verify submit prints your link.
 ```
 
-The first line depends on where your verification stands:
+When we asked you to change something, it lists each ask:
 
-| State | First line |
+```bash Output
+  1 thing to sort out before we can approve you
+  Change what we asked below. Confirming your changes sends them back to us.
+    - We have not found our badge on example.com. We can approve you once it is there.
+  Next: change what we asked. agenta verify submit sends the changed answer.
+```
+
+The `Next` line names the one step that is yours:
+
+| Where you are | `Next` points to |
 |---|---|
-| Not submitted | You have not submitted business verification yet. Read verify declaration, then verify submit. |
-| In review | Your business verification is with us; nothing to do until we write back. |
-| Changes requested | Your verification is waiting on changes from you. |
-| Verified | Your business is verified. |
-| On hold | Your account is on hold. |
-| Rejected | Your verification was rejected. |
+| No test payment yet | `agenta pay checkout -a 50` |
+| Nothing filed yet, or rejected and free to apply again | `agenta verify submit` |
+| Your ID check is next | `agenta verify submit`, which prints your link |
+| We asked you to change something you filed | `agenta verify submit` with the changed answer |
+| We asked a question, or for another business name | `agenta verify resubmit`, once you have done it |
+| Verified, no bank account | The **Payout accounts** page of the dashboard |
+| You are not an owner or admin | Asking an owner or admin |
 
-When AgentaOS asks for changes, the next line lists them and ends with "Send it back with verify resubmit once done." On hold and rejected add the reason, and a rejection can add the date after which you can apply again.
+While we are checking, during a waiting period after a rejection, and on hold, there is no `Next` line: the first line says what is happening. On hold adds our reason.
 
 ## Resubmit
 
-Make the changes AgentaOS asked for, then send the application back. You retype nothing: the application on file is reused.
+When we asked something that no filing answers, do it, then send your verification back. You retype nothing: the application on file is reused.
 
 ```bash
 agenta verify resubmit
 ```
 
 ```bash Output
-  Your verification is back with us for review; the application already on file was reused.
-  Nothing to do until we write back.
+  Sent back to us. Nothing was retyped: the application already on file was reused.
+  Your details are in review. Nothing to do now. We'll email you by Tuesday 8 December.
 ```
+
+The command sends only while we are waiting on you for something no filing answers. At any other time, and when the answer is a changed filing, it sends nothing and prints where your verification stands.
 
 ## Next steps
 

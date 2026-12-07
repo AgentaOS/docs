@@ -15,8 +15,8 @@ Alias: `agenta whoami`.
 ## Status checks
 
 - **Account**: who you are signed in as, and for which business.
-- **Going live**: how many go-live steps are done, your business verification, the free Revenue & Pricing Audit, and your payout account.
-- **Next step**: the one command that moves you forward, when there is one.
+- **Going live**: how many go-live steps are done, the three things your verification needs with the state of each, anything we asked you to change, the free Revenue & Pricing Audit, and your payout account.
+- **Next step**: the one step that moves you forward, when there is one.
 
 Test payments work as soon as you are signed in. Live payments wait on a verified business. Payouts wait on a bank account.
 
@@ -37,12 +37,17 @@ agenta status [--business <id>] [--json]
   Signed in as demo@example.com for Acme Freelance on https://api.agentaos.ai.
 
   Test payments work now. Live money waits on verification.
-  Go-live steps done: 1 of 2.
-  Business verification: Not submitted.
+  Go-live steps done: 0 of 2.
+  Unlocks real card and bank payments. About 5 minutes. Have your ID and your phone ready. Most are approved in minutes, not days.
+    1. Test payment: See a payment go through before real ones do. About 2 minutes.
+    2. What you sell: Your website and what you sell. Right after step 1.
+    3. ID check: Your ID and a selfie. About 3 minutes, right after step 2.
   Free Revenue & Pricing Audit: Not requested.
   Payout account: not yet added, needed before your first payout.
-  Next: start with the free audit (agenta audit request).
+  Next: a test payment. agenta pay checkout -a 50 creates one; pay it with a test card.
 ```
+
+The numbered lines are the three things your verification needs, in the order you do them, with the sentences the dashboard shows on **Go live**. When we asked you to change something, the asks are listed above them. Once you are verified, the three lines are gone.
 
 The two go-live steps are a first product or payment and a verified business. The dashboard's setup guide counts three items: the same two, and **Go live** as the third. A bank account is not a go-live step: you need it before your first payout, not before your first sale. The first line changes as you go:
 
@@ -51,16 +56,22 @@ The two go-live steps are a first product or payment and a verified business. Th
 | Not verified yet | Test payments work now. Live money waits on verification. |
 | Verified | You can take live payments. |
 
-The `Next` line names the step that blocks you first:
+The `Next` line names the one step that is yours:
 
 | Where you are | `Next` points to |
 |---|---|
-| AgentaOS asked for changes on your verification | `agenta verify resubmit` |
-| Not verified, no audit requested | `agenta audit request` (the dashboard shows the audit sealed until you verify; the CLI can ask for it now) |
-| Not verified, audit requested | `agenta verify submit` |
-| Verified, no bank account | Adding a bank account in the dashboard, before your first payout |
+| No test payment yet | `agenta pay checkout -a 50` |
+| Nothing filed yet, or rejected and free to apply again | `agenta verify submit` |
+| Your ID check is next | `agenta verify submit`, which prints your link |
+| We asked you to change something you filed | `agenta verify submit` with the changed answer |
+| We asked a question, or for another business name | `agenta verify resubmit`, once you have done it |
+| Verified, no bank account | The **Payout accounts** page of the dashboard, with its link |
+| You are not an owner or admin | Asking an owner or admin |
+| Your client's ID check is next (`--business`) | `agenta businesses id-link <id>` |
 
-In every other case there is no `Next` line, for example while your verification is in review.
+In every other case there is no `Next` line: while we are checking, during a waiting period after a rejection, and on hold. The line above the three things then says what is happening.
+
+While your ID check is the next step, `agenta status` first asks for the result of the check, so a check you just finished does not read as still open. It never opens a check. See [Verify](/cli/verify) for the commands.
 
 ### `--json`
 
@@ -78,16 +89,25 @@ In every other case there is no `Next` line, for example while your verification
     "paymentTools": { "ready": true, "mode": "test", "next": "agenta pay checkout -a 50" }
   },
   "goLive": {
+    "heading": "One step left: your ID check",
+    "line": "About 3 minutes. Have your ID and your phone ready.",
     "canGoLive": false,
     "progress": { "done": 1, "total": 2 },
     "verification": {
-      "state": "unverified",
-      "label": "Not submitted",
+      "state": "in_review",
+      "step": "id_check",
+      "label": "ID check needed",
+      "line": "One step left: a quick ID check, about 3 minutes. Have your ID and your phone ready.",
       "heldReason": null,
       "rejectReason": null,
       "cooldownUntil": null,
       "changesRequested": []
     },
+    "things": [
+      { "key": "test_payment", "title": "Test payment", "state": "done", "line": "Done.", "asks": [] },
+      { "key": "product", "title": "What you sell", "state": "done", "line": "On file: example.com.", "asks": [] },
+      { "key": "id_check", "title": "ID check", "state": "todo", "line": "Who gets paid, then your ID. About 3 minutes.", "asks": [] }
+    ],
     "audit": { "label": "Not requested", "requested": false, "reportUrl": null, "grade": null },
     "payouts": { "connected": false },
     "milestones": {
@@ -96,7 +116,10 @@ In every other case there is no `Next` line, for example while your verification
       "firstLivePaymentAt": null,
       "livePaymentCount": 0
     },
-    "next": { "command": "agenta audit request", "why": "start with the free audit" }
+    "next": {
+      "command": "agenta verify submit",
+      "why": "your ID check. agenta verify submit prints your link."
+    }
   }
 }
 ```
@@ -120,13 +143,17 @@ In every other case there is no `Next` line, for example while your verification
 | `account.configDir` | Where the CLI stores its local session config. |
 | `goLive.canGoLive` | Whether you can take live payments. |
 | `goLive.progress` | Go-live steps done, out of the total. |
+| `goLive.heading`, `goLive.line` | The heading of the **Go live** page and the sentence under it, when it has one. |
 | `goLive.verification.state` | `unverified`, `in_review`, `on_hold`, `verified` or `rejected`. |
-| `goLive.verification.label` | The same state in words, including `Changes requested`. |
-| `goLive.verification.changesRequested` | What AgentaOS asked you to change. Empty when it asked for nothing. |
+| `goLive.verification.step` | The one next step on verification: `start`, `id_check`, `answer_asks`, `resubmit`, `wait_check`, `wait_review`, `wait_cooldown`, `on_hold` or `done`. |
+| `goLive.verification.label` | A short name for where it stands, e.g. `ID check needed` or `Changes requested`. |
+| `goLive.verification.line` | The whole sentence for where it stands. |
+| `goLive.verification.changesRequested` | What AgentaOS asked you to change, in our words. Empty when it asked for nothing. |
+| `goLive.things` | The three things verification needs, in order: `test_payment`, `product`, `id_check`. Each has a `state` (`todo`, `waiting`, `asked` or `done`), its sentence in `line`, and what we asked about it in `asks`. |
 | `goLive.audit` | Where the free audit stands, with the report link once it exists. |
 | `goLive.payouts.connected` | Whether you have a bank account that can receive payouts. You need one before your first payout. |
 | `goLive.milestones` | When you made your first product, test payment and live payment, and your live payment count. |
-| `goLive.next` | The next `command` and `why`, or `null` when there is nothing to do. `command` is `null` when the step happens in the dashboard. |
+| `goLive.next` | The next `command` and `why`, or `null` when there is nothing to do. `command` is `null` when the step is not a command; `why` then says where it is done. |
 
 ## Not logged in
 

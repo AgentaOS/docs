@@ -1,24 +1,42 @@
 ---
 title: "Subscriptions"
-description: "Sell a monthly or yearly plan. The buyer pays on the checkout, AgentaOS bills every cycle as merchant of record, and you manage plan changes and cancellations from the dashboard or from code."
+description: "Sell a plan billed every week, month or year, or every few weeks or months. The buyer pays on the checkout, AgentaOS bills every cycle as merchant of record, and you manage plan changes and cancellations from the dashboard or from code."
 icon: "rotate"
 ---
 
-A subscription starts from a product with a monthly or yearly price. The buyer pays for it on the hosted checkout or on the checkout embedded in your site, and their card is charged again every cycle. AgentaOS is the merchant of record: it adds VAT where the buyer owes it, takes the payment, and issues the invoice for every cycle.
+A subscription starts from a product with a price that repeats: every week, every month, every year, or every few weeks or months. The buyer pays for it on the hosted checkout or on the checkout embedded in your site, and their card is charged again every cycle. AgentaOS is the merchant of record: it adds VAT where the buyer owes it, takes the payment, and issues the invoice for every cycle.
 
 You create the plan once. Each buyer who pays for it starts their own subscription, and you see each one under **Subscriptions** in the dashboard. For a step-by-step first sale, see [Sell a subscription](/guides/sell-a-subscription).
 
 ## Create a plan
 
-In the dashboard, go to **Products** and click **New product**. Under **Pricing**, click **Subscription**, then pick **Monthly** or **Yearly**. The price you type is the plan price before VAT, unless you tick **Prices include VAT**. Below the price, the form shows what buyers pay. For a €29 plan it reads "EU consumers pay €35.96 (€29.00 + €6.96 VAT), you receive €29.00 before fees. Everyone else pays €29.00."
+In the dashboard, go to **Products** and click **New product**. Under **Pricing**, click **Subscription**. The row **Billed every** sets how often the plan charges, and it opens on 1 month. The price you type is the plan price before VAT, unless you tick **Prices include VAT**. Below the price, the form shows what buyers pay. For a €29 plan it reads "EU consumers pay €35.96 (€29.00 + €6.96 VAT), you receive €29.00 before fees. Everyone else pays €29.00."
 
 <Frame caption="Pricing for a monthly plan at €29 with a 14-day free trial.">
-  <img src="/images/subscriptions/new-plan-pricing.png" alt="The Pricing section of Create a new product: price €29, EUR, Subscription and Monthly selected, Free trial (days) set to 14, and Trial price left empty." />
+  <img src="/images/subscriptions/new-plan-pricing.png" alt="The Pricing section of Create a new product: price €29, EUR, Subscription selected, Billed every 1 with Month selected, Free trial (days) set to 14, and Trial price left empty." />
 </Frame>
 
 Click **Create product**. The plan gets a link that you send to buyers, and a link ID that your code uses. Make one product for each price: a monthly Pro plan and a yearly Pro plan are two products.
 
 Changing a plan's price applies to new subscriptions only. A running subscription keeps the price it started on.
+
+## Billing period
+
+**Billed every** takes a number and a unit: **Week**, **Month** or **Year**.
+
+- For a monthly plan, leave it at 1 month.
+- For a weekly or yearly plan, click **Week** or **Year**.
+- For a plan billed every 3 months, type `3` and keep **Month**.
+
+<Frame caption="A plan billed every 3 months.">
+  <img src="/images/subscriptions/new-plan-every-3-months.png" alt="The Pricing section of Create a new product: price €29, EUR, Subscription selected, and Billed every 3 with Months selected." />
+</Frame>
+
+A plan charges at least once a year, so the longest periods are 52 weeks, 12 months and 1 year. With a longer period the form reads "A plan bills at least once a year: up to 12 months." and **Create product** stays off.
+
+The buyer reads the period on the checkout and in their emails. A weekly plan shows the price as "€6.20/wk" and "Renews weekly until cancelled." A plan billed every 3 months shows "€60.76 every 3 months" and "Renews every 3 months until cancelled."
+
+Once a plan has subscribers, its billing period cannot change. The edit form shows the row grayed out with "This plan has subscribers, so its billing period is fixed. Create a new product for a different period." This keeps what a subscriber was told the same as what their card is charged. The name, the price and the trial of the plan stay editable.
 
 ## One buyer, several subscriptions
 
@@ -75,7 +93,7 @@ A scheduled downgrade shows on the subscription as **Scheduled change** until it
 
 To undo a scheduled downgrade, click **Change plan** and pick the current plan. The dashboard labels it "current plan", and choosing it cancels the scheduled change without a charge.
 
-A plan change keeps the currency and the billing interval. You can move a monthly EUR plan only to another monthly EUR plan. The subscription must be `trialing` or `active`.
+A plan change keeps the currency and the billing period. You can move a monthly EUR plan only to another monthly EUR plan, and a plan billed every 3 months only to another plan billed every 3 months. The subscription must be `trialing` or `active`.
 
 ## Cancel
 

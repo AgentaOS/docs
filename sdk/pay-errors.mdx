@@ -13,10 +13,13 @@ class AgentaOSError extends Error {
   readonly status: number;
   readonly code: string;
   readonly requestId?: string;
+  serverCode?: string;
 }
 ```
 
 Every SDK-thrown error extends `AgentaOSError`, so `err instanceof AgentaOSError` catches all of them, `err.status`, `err.code`, and `err.requestId` (from the response's `x-request-id` header, when present) are always there for logging.
+
+`code` names the class of error, one per HTTP status. `serverCode` is the server's own code for the rule that refused the request, when it sent one: for example `test_payment_first` when a verification is filed before any test payment, or `client_must_verify` when an identity check is opened for a client. Branch on `serverCode` to tell two refusals with the same status apart. `message` carries the server's sentence.
 
 | Class | `status` | `code` | Thrown when |
 |---|---|---|---|

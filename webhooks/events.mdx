@@ -157,6 +157,8 @@ AgentaOS checks each subscription with the card processor on a schedule and send
 | AgentaOS refunds one of the subscription's sales | `refund.created`, then `subscription.canceled`: the refund ends the subscription at once |
 | The subscription ends | `subscription.canceled` |
 
+The card processor charges a renewal about one hour after the new period starts. The same holds for the first full charge after a trial. During that hour the subscription already reads `active` with the next `current_period_end`, no charge exists yet, and no event has been sent. `subscription.renewed` follows when the charge succeeds, and `subscription.payment_failed` when it fails.
+
 The `checkout.session.completed` for a renewal, or for the first charge after a trial, has its own `session_id`. Its `metadata` is AgentaOS's own, not the metadata you set on the checkout, so your `metadata.customerId` is not on it. Match it to your user through `metadata.subscriptionId`, the subscription's `id`, which is also on the first checkout event. The `metadata` of a renewal, and of the first charge after a trial, also has `subscriptionCycle: true`.
 
 ---
