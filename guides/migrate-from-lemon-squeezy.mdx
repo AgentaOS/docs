@@ -128,7 +128,7 @@ Three differences matter:
 
 - `checkout.session.completed` also fires for each later subscription charge, together with `subscription.renewed`. Handle a renewal from one of the two events, not from both.
 - A cancel that is scheduled for the period end sends `subscription.updated`. `subscription.canceled` arrives when access ends.
-- AgentaOS sends no event for a refund, a paused subscription or a license key.
+- A refunded sale sends `refund.created`. AgentaOS sends no event for a paused subscription or a license key.
 
 [Webhook events](/webhooks/events) lists each event with its payload.
 
