@@ -116,7 +116,7 @@ agenta verify submit \
 ```bash Output
   Sent.
   Business name: Acme.
-  Your product is in review. Nothing to do now. We'll email you by Friday 11 December. You can keep testing.
+  Your product is in review. Nothing to do now. We usually answer by email in a few hours. You can keep testing.
   Then: your ID check.
 ```
 
@@ -126,7 +126,7 @@ agenta verify submit \
     "state": "in_review",
     "step": "wait_review",
     "label": "In review",
-    "line": "Your product is in review. Nothing to do now. We'll email you by Friday 11 December. You can keep testing.",
+    "line": "Your product is in review. Nothing to do now. We usually answer by email in a few hours. You can keep testing.",
     "heldReason": null,
     "rejectReason": null,
     "cooldownUntil": null,
@@ -195,7 +195,7 @@ Run again while we are checking, on hold, or after you are verified, the command
 
 ```bash Output
   Nothing was sent.
-  Your product is in review. Nothing to do now. We'll email you by Friday 11 December. You can keep testing.
+  Your product is in review. Nothing to do now. We usually answer by email in a few hours. You can keep testing.
   Then: your ID check.
 ```
 
@@ -222,7 +222,7 @@ agenta verify status
 While we check your product:
 
 ```bash Output
-  Your product is in review. Nothing to do now. We'll email you by Friday 11 December. You can keep testing.
+  Your product is in review. Nothing to do now. We usually answer by email in a few hours. You can keep testing.
   Then: your ID check.
 ```
 
@@ -266,7 +266,7 @@ agenta verify resubmit
 
 ```bash Output
   Sent back to us. Nothing was retyped: the application already on file was reused.
-  Your product is in review. Nothing to do now. We'll email you by Friday 11 December. You can keep testing.
+  Your product is in review. Nothing to do now. We usually answer by email in a few hours. You can keep testing.
 ```
 
 The command sends only while we are waiting on you for something no filing answers. At any other time, and when the answer is a changed filing, it sends nothing and prints where your verification stands.
