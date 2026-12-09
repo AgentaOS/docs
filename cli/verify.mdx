@@ -117,7 +117,7 @@ agenta verify submit \
   Sent.
   Business name: Acme.
   Your product is in review. Nothing to do now. We'll email you by Friday 11 December. You can keep testing.
-  Then: Your ID check and your payout account. Opens once your product is approved.
+  Then: your ID check.
 ```
 
 ```json --json
@@ -131,7 +131,7 @@ agenta verify submit \
     "rejectReason": null,
     "cooldownUntil": null,
     "changesRequested": [],
-    "afterReview": "Then: Your ID check and your payout account. Opens once your product is approved.",
+    "afterReview": "Then: your ID check.",
     "submitted": true
   },
   "goLive": {
@@ -196,14 +196,15 @@ Run again while we are checking, on hold, or after you are verified, the command
 ```bash Output
   Nothing was sent.
   Your product is in review. Nothing to do now. We'll email you by Friday 11 December. You can keep testing.
-  Then: Your ID check and your payout account. Opens once your product is approved.
+  Then: your ID check.
 ```
 
 ### For a business you manage
 
-If you run a platform, `agenta verify submit … --business <id>` files your client's verification for them. AgentaOS records that the platform filed it. We check the product first. Only your client can do their ID check, so once we approved the product the command ends with the command for their link:
+If you run a platform, `agenta verify submit … --business <id>` files your client's verification for them. AgentaOS records that the platform filed it. We check the product first. Only your client can do their ID check, so once we approved the product, running the command again with no flags ends with the command for their link:
 
 ```bash Output
+  Nothing was sent.
   One step left: a quick ID check, about 3 minutes. Have your ID and your phone ready.
   Next: your client does the ID check. agenta businesses id-link 7c2e1d3f-9b5e-4d8c-0f32-4a7b8e9d0c21 prints their link.
 ```
@@ -222,7 +223,7 @@ While we check your product:
 
 ```bash Output
   Your product is in review. Nothing to do now. We'll email you by Friday 11 December. You can keep testing.
-  Then: Your ID check and your payout account. Opens once your product is approved.
+  Then: your ID check.
 ```
 
 Once we approved it:

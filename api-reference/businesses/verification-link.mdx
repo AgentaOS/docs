@@ -8,9 +8,9 @@ Needs a live key (`sk_live_...`): the identity check is real. A test key gets `4
 </Warning>
 
 <Note>
-You send the link; only your client can complete the identity check. The link exists once we approved the business's product: before that the call answers `409 product_first`, and `account.updated` fires when the product is approved. `url` is `null` when they are already verified. Another app of your own company has no identity check of its own: `409 identity_from_company`.
+You send the link; only your client can complete the identity check. The link exists once we approved the business's product: before that the call answers `409 product_first`. The `account.updated` event then carries `product_approved: true`. `url` is `null` when they are already verified. Another app of your own company has no identity check of its own: `409 identity_from_company`.
 </Note>
 
 <Note>
-**Webhook:** none. `account.updated` fires when your client completes the identity check and AgentaOS reads the result. See [Which action fires which event](/webhooks/events#which-action-fires-which-event).
+**Webhook:** none. `account.updated` fires when we approve the business's product, and again when your client completes the identity check and AgentaOS reads the result. See [Which action fires which event](/webhooks/events#which-action-fires-which-event).
 </Note>

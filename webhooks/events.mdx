@@ -517,6 +517,7 @@ The body is the state after the change.
 <Expandable title="data fields" defaultOpen>
   <ResponseField name="verification" type="string">`unverified`, `in_review`, `verified`, `on_hold`, or `rejected`.</ResponseField>
   <ResponseField name="changes_requested" type="boolean">We asked the business for a change and are waiting on it.</ResponseField>
+  <ResponseField name="product_approved" type="boolean">We approved what the business sells. Its identity check, and your [verification link](/api-reference/businesses/verification-link) for it, exist from this moment. `verification` stays `in_review` until the identity check is approved.</ResponseField>
   <ResponseField name="identity_verified" type="boolean">The identity check is done. For another app of your own company, this is your company's check.</ResponseField>
   <ResponseField name="livemode" type="boolean">Always `true`: verification is about live money. The event still reaches your endpoint while you build in test mode, because an account has one webhook endpoint.</ResponseField>
 </Expandable>
@@ -529,6 +530,7 @@ The body is the state after the change.
   "data": {
     "verification": "verified",
     "changes_requested": false,
+    "product_approved": true,
     "identity_verified": true,
     "livemode": true
   }

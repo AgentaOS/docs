@@ -46,12 +46,13 @@ A person checks your product within 2 working days. The **Go live** page shows w
 | In review | "We are checking your product." and, under the cards, the day we email you by | Nothing. You can keep testing. |
 | Changes requested | "1 thing to sort out before we can approve your product", with the ask on its card and a **Change** button | Click **Change**, make the change, and confirm. A question is answered by replying to our email. |
 | Product approved | "Your product is approved. One step left: go live", and a **Start the ID check** button on the **Go live** card | Do your ID check. |
+| ID check sent | "We are checking your details." | Nothing. We email you. |
 | Rejected | The reason, and a **Resubmit** button | Fix the reason, then click **Resubmit**. If the page shows a date, the **Resubmit** button comes back after that date. |
 | On hold | An **On hold** label and the reason | Reply to our email. |
 | Approved | "You are approved" and the button **Turn on live payments** | Click it to take real money. |
 
 <Frame caption="The Go live page while we check the product. No ID is asked.">
-  <img src="/images/verification/go-live-product-in-review.png" alt="The Go live page, 1 of 2 done. The title says: We are checking your product. The card Your product says: In review. On file: northpier.studio. Under the cards a line says: Your product is in review. Nothing to do now. We will email you by Friday 11 December. You can keep testing." />
+  <img src="/images/verification/go-live-product-in-review.png" alt="The Go live page, 1 of 2 done. The title says: We are checking your product. The card Your product says: In review. On file: northpier.studio. Under the cards a line says: Your product is in review. Nothing to do now. We'll email you by Friday 11 December. You can keep testing." />
 </Frame>
 
 Each decision also comes by email. All of them are in one conversation, with the subject **Account review** and your business name. The headline tells you which one it is:
@@ -59,7 +60,7 @@ Each decision also comes by email. All of them are in one conversation, with the
 | Headline | What happened |
 |---|---|
 | We’re missing one thing, or the number of things | We need changes before we can approve. The email lists them. |
-| Your product is approved. | We approved your product. Your ID check is open: the email has the button **Start the ID check**. |
+| Your product is approved. | We approved your product. Your ID check is open: the email has the button **Start the ID check**. We send it when the ID check is your next step. |
 | You’re approved. | Your ID check is approved. You can take live payments. |
 | We can’t approve you | The review is rejected. The email gives the reason, and the date after which you can apply again when there is one. |
 | We’ve paused your account | Your account is on hold. New payments, subscription charges and payouts stop. Your balance stays yours. |
@@ -144,7 +145,7 @@ A business that a [platform](/connect/overview) manages goes through the same tw
 
 - **What you sell, and your ID check**: `agenta verify submit` files what you sell. Once we approved your product, run it again: it prints the link to your ID check, which only you can do. `agenta verify status` shows where your verification stands and the next step. See [Verify](/cli/verify).
 - **Through an AI agent**: an agent connected over MCP files the same answers. For your ID check it gives you the **Go live** page of the dashboard, where you open the check. See [MCP setup](/mcp/setup).
-- **Identity check for a client**: a platform gets the client's link with a live key, once we approved the business's product. Before that the call answers `409 product_first`, and the `account.updated` event tells you when the product is approved. See [Create a verification link](/api-reference/businesses/verification-link).
+- **Identity check for a client**: a platform gets the client's link with a live key, once we approved the business's product. Before that the call answers `409 product_first`. The `account.updated` event then carries `product_approved: true`. See [Create a verification link](/api-reference/businesses/verification-link).
 
 ## Next steps
 

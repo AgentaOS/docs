@@ -48,7 +48,7 @@ agenta status [--business <id>] [--json]
 
 The numbered lines are the two things your verification needs, in the order you do them, with the sentences the dashboard shows on **Go live**: your product, which we approve first, then going live with your ID check. When we asked you to change something, the asks are listed above them. Once you are verified, the two lines are gone.
 
-The two go-live steps in the count are a first product or payment and a verified business. A bank account is not a go-live step: you need it before your first payout, not before your first sale. The first line changes as you go:
+`Go-live steps done` counts a first product or payment and a verified business. It is not the count on the **Go live** page, which counts the two things above. A bank account is not a go-live step: you need it before your first payout, not before your first sale. The first line changes as you go:
 
 | Where you are | First line |
 |---|---|
@@ -166,7 +166,7 @@ While your ID check is the next step, `agenta status` first asks for the result 
 | `goLive.verification.changesRequested` | What AgentaOS asked you to change, in our words. Empty when it asked for nothing. |
 | `goLive.verification.afterReview` | What comes after our review, while we hold the next step. `null` when nothing is said. |
 | `goLive.cards` | The two cards of the **Go live** page, in order: `product`, then `go_live`. Each has a `state` (`todo`, `waiting`, `asked` or `done`), its sentence in `line`, its `parts` with what is done, and what we asked about it in `asks`. |
-| `goLive.things` | The three facts under the cards, in order: `test_payment`, `product`, `id_check`, each with a `state`, a `line` and `asks`. |
+| `goLive.things` | The three facts behind the cards, in order: `test_payment`, `product`, `id_check`, each with a `state`, a `line` and `asks`. |
 | `goLive.audit` | Where the free audit stands, with the report link once it exists. |
 | `goLive.payouts.connected` | Whether you have a bank account that can receive payouts. You need one before your first payout. |
 | `goLive.milestones` | When you made your first product, test payment and live payment, and your live payment count. |

@@ -2003,7 +2003,7 @@
         ],
         "operationId": "createBusinessVerificationLink",
         "summary": "Create a verification link",
-        "description": "The identity check link for your client. You send it; only your client can complete it. Needs a live key: a test key gets `403 live_key_required`. The check opens once we approve the business's product: before that it returns `409 product_first`, and `account.updated` tells you when it is approved. While a check is open, calling again returns the same check. `url` is `null` when the client is already verified. For another app of your own company it returns `409 identity_from_company`: its identity check is your company's. At most 10 a minute.",
+        "description": "The identity check link for your client. You send it; only your client can complete it. Needs a live key: a test key gets `403 live_key_required`. The check opens once we approve the business's product: before that it returns `409 product_first`. The `account.updated` event then carries `product_approved: true`. While a check is open, calling again returns the same check. `url` is `null` when the client is already verified. For another app of your own company it returns `409 identity_from_company`: its identity check is your company's. At most 10 a minute.",
         "parameters": [
           {
             "$ref": "#/components/parameters/BusinessId"
