@@ -30,7 +30,7 @@ Each event type below lists every trigger in the platform. [Which action fires w
 | `dispute.closed` | A dispute closes in your favor, or a bank inquiry closes without a chargeback. A lost dispute sends no event. | Clear the disputed mark on the order. |
 | `send.completed` | An outbound stablecoin send that you started is confirmed. | Mark the payout as paid. |
 | `send.failed` | An outbound stablecoin send that you started fails: the broadcast fails, for example on a network error or an insufficient balance, or the transaction reverts on-chain. | Retry the send. |
-| `account.updated` | A business's verification changes, in live mode only. Its identity check is verified or declined. Our reviewers approve, reject, hold or resume the business, or ask for a change. Our reviewers verify or withdraw its identity by hand. The event goes to the business and to the platform that manages it. | Show the business its next step from `verification`. |
+| `account.updated` | A business's verification changes, in live mode only. Its identity check is verified or declined. Our reviewers approve its product, approve, reject, hold or resume the business, or ask for a change. Our reviewers verify or withdraw its identity by hand. The event goes to the business and to the platform that manages it. | Show the business its next step from `verification`. |
 | `webhook.test` | You click **Send test event** in **Settings → Developers → Webhooks**. | Check that your endpoint verifies it. |
 
 ## Event envelope
@@ -77,7 +77,7 @@ Events describe money and account state, not every API call. An action that chan
 | [Create a business](/api-reference/businesses/create) | None | `account.updated` fires later, when the business's verification changes. |
 | [Resend the invitation](/api-reference/businesses/resend-invitation) | None | |
 | [Revoke the invitation](/api-reference/businesses/revoke-invitation) | None | |
-| [Create a verification link](/api-reference/businesses/verification-link) | None | `account.updated` fires when your client completes the identity check. |
+| [Create a verification link](/api-reference/businesses/verification-link) | None | `account.updated` fires when we approve the business's product, and again when your client completes the identity check. |
 | **Send test event** in **Settings → Developers → Webhooks** | `webhook.test` | Right away. |
 
 ### Actions outside your API calls
@@ -103,7 +103,7 @@ Events describe money and account state, not every API call. An action that chan
 | A bank inquiry closes without a chargeback | `dispute.closed` with `status: "warning_closed"` | On the next dispute check. |
 | A chargeback closes against you | None | |
 | A business's identity check is verified or declined | `account.updated` | When AgentaOS reads the result. |
-| Our reviewers approve, reject, hold or resume a business, or ask for a change | `account.updated` | Right away. |
+| Our reviewers approve a business's product, approve, reject, hold or resume a business, or ask for a change | `account.updated` | Right away. |
 | A stablecoin send you started confirms on-chain | `send.completed` | When the transaction confirms. |
 | A stablecoin send you started fails | `send.failed` | When the send fails. |
 
@@ -507,7 +507,7 @@ Use it to take back what the buyer got, such as access, a license key or a downl
 **Fires when:** a business's verification changes, in live mode only.
 
 - Its identity check is verified or declined.
-- Our reviewers approve, reject, hold or resume the business, or ask for a change.
+- Our reviewers approve its product, approve, reject, hold or resume the business, or ask for a change.
 - Our reviewers verify or withdraw its identity by hand.
 
 The event goes to the business and to the platform that manages it.

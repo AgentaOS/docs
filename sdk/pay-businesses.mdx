@@ -105,7 +105,7 @@ The identity check link for your client. You send it; only your client can compl
 <ResponseField name="status" type="string">Where the identity check stands. These are the check's own states, not a business status: `Not Started`, `In Progress`, `Awaiting User`, `In Review`, `Approved`, `Declined`, `Resubmitted`, `Expired`, `Kyc Expired` or `Abandoned`. `Approved` means the check is done.</ResponseField>
 
 <Warning>
-Needs a live key (`sk_live_...`). A test key gets `403 live_key_required`. The CLI signed in with `agenta login`, and the **ID check link** button in the dashboard, work in test mode too. For another app of your own company it returns `409 identity_from_company`: its identity check is your company's.
+Needs a live key (`sk_live_...`). A test key gets `403 live_key_required`. The CLI signed in with `agenta login`, and the **ID check link** button in the dashboard, work in test mode too. The link exists once we approved the business's product: before that the call answers `409 product_first`, and the `account.updated` event tells you when the product is approved. For another app of your own company it returns `409 identity_from_company`: its identity check is your company's.
 </Warning>
 
 Calling it again while a check is open gives back the same check.

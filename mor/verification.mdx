@@ -1,24 +1,27 @@
 ---
 title: "Verify your business"
-description: "The three things we need before real money moves: a test payment, what you sell, and your ID check."
+description: "The two things we need before real money moves: your product, which we approve first, then your ID check."
 icon: "id-card"
 ---
 
-To accept live card and bank payments we need three things from you, in this order. Test mode needs none of them, so you can build and test everything first.
+To accept live card and bank payments we need two things from you, in this order. Test mode needs neither, so you can build and test everything first.
 
 | Thing | What it is |
 |---|---|
-| Test payment | One payment in test mode, so you see a payment go through before real ones do |
-| What you sell | Your website and what you sell, with our badge on the page. This is the **business review** (KYB, short for know your business) |
-| ID check | A photo of your ID and a selfie, for the person or the company we pay. This is the **identity check** (KYC, short for know your customer) |
+| Your product | A test payment, your website with our badge on it, and what you sell in a few words. We check it and approve it. No ID is needed. This is the **business review** (KYB, short for know your business) |
+| Go live | Your ID check: a photo of your ID and a selfie, for the person or the company we pay. This is the **identity check** (KYC, short for know your customer). Then your payout account, which you can also add later |
 
-You do them on **Go live** in the dashboard sidebar, or from the terminal with [`agenta verify`](/cli/verify). Each one opens once the one before is done. We approve your business when all three are in. An owner or admin of the account files what you sell and does the ID check. The ID check is done in person: nobody can do it for you.
+You do them on **Go live** in the dashboard sidebar, or from the terminal with [`agenta verify`](/cli/verify). First we approve your product. Then you do your ID check, and you are live when it is approved. An owner or admin of the account files the product and does the ID check. The ID check is done in person: nobody can do it for you.
+
+<Frame caption="The Go live page for a new seller. The product comes first, and it needs no ID.">
+  <img src="/images/verification/go-live-two-things.png" alt="The Go live page, 0 of 2 done. The title says: To accept live payments, we need 2 things from you. The card Your product lists a test payment, your website with our badge on it, and what you sell in a few words, with the button Make a test payment. The card Go live says: Your ID check and your payout account. Opens once your product is approved." />
+</Frame>
 
 The identity check runs once. When it passes, it covers every later payout. A business that was approved without an identity check does it before its first payout: see [The identity check](#the-identity-check).
 
 ## The business review
 
-The business review asks who you are, where your business is registered, and what you sell. A person reads your answers and your website. See [Account review](/mor/account-review) for the checklist we review against and the details to have ready.
+The business review asks what you sell and where you sell it. A person reads your answers and your website, and we approve your product before any ID check. See [Account review](/mor/account-review) for the checklist we review against and the details to have ready.
 
 ### Submit the review
 
@@ -26,45 +29,51 @@ The business review asks who you are, where your business is registered, and wha
   <Step title="Open Go live">
     In the dashboard sidebar, click **Go live**.
   </Step>
-  <Step title="Start the review">
-    On the **Verify your business** row, click **Start**. The row says it takes "About 5 minutes".
+  <Step title="Make a test payment">
+    On the **Your product** card, click **Make a test payment** and pay with a test card. Nothing is filed before one test payment.
   </Step>
-  <Step title="Answer the questions and submit">
-    The form asks one question at a time. When you submit, the dashboard shows **Submitted for review**.
+  <Step title="File what you sell">
+    On the same card, click **Start**. Give your website, paste our badge on it, and say what you sell in a few words. Then click **Confirm**.
   </Step>
 </Steps>
 
-<Frame caption="The Go live page before the business review. The Verify your business row has the Start button.">
-  <img src="/images/verification/go-live-verify-business.png" alt="The Go live page, 1 of 3 done. The Verify your business row says: About 5 minutes, no third-party ID vendor. After you submit, your account goes through a short review (usually 24 to 48 hours). It has a Start button." />
-</Frame>
-
 ### After you submit
 
-A person reviews your business, usually within 24 to 48 hours. You cannot edit the application while it is in review. The **Verify your business** row on **Go live** shows where the review is:
+A person checks your product within 2 working days. The **Go live** page shows where the review is:
 
-| Status | What the row shows | What you do |
+| Status | What the page shows | What you do |
 |---|---|---|
-| In review | An **In review** label and "You're done here." | Nothing. We email you when the review is done. |
-| Changes requested | "We need a few details changed before we can approve you." and a **See changes** button | Click **See changes**, make each change, then click **Send back for review**. |
-| Rejected | The reason, and a **Resubmit** button | Fix the reason, then click **Resubmit**. If the row shows a date, the **Resubmit** button comes back after that date. |
+| In review | "We are checking your product." and, under the cards, the day we email you by | Nothing. You can keep testing. |
+| Changes requested | "1 thing to sort out before we can approve your product", with the ask on its card and a **Change** button | Click **Change**, make the change, and confirm. A question is answered by replying to our email. |
+| Product approved | "Your product is approved. One step left: go live", and a **Start the ID check** button on the **Go live** card | Do your ID check. |
+| Rejected | The reason, and a **Resubmit** button | Fix the reason, then click **Resubmit**. If the page shows a date, the **Resubmit** button comes back after that date. |
 | On hold | An **On hold** label and the reason | Reply to our email. |
-| Verified | "Verified. Card and bank payments are on." | Nothing. |
+| Approved | "You are approved" and the button **Turn on live payments** | Click it to take real money. |
 
-Each decision also comes by email. The subject line tells you which one it is:
+<Frame caption="The Go live page while we check the product. No ID is asked.">
+  <img src="/images/verification/go-live-product-in-review.png" alt="The Go live page, 1 of 2 done. The title says: We are checking your product. The card Your product says: In review. On file: northpier.studio. Under the cards a line says: Your product is in review. Nothing to do now. We will email you by Friday 11 December. You can keep testing." />
+</Frame>
 
-| Subject | What happened |
+Each decision also comes by email. All of them are in one conversation, with the subject **Account review** and your business name. The headline tells you which one it is:
+
+| Headline | What happened |
 |---|---|
-| One thing missing, or the number of things missing | We need changes before we can approve you. The email lists them. |
-| You’re approved. Go get paid. | The review is approved. You can take live payments. |
-| We said no. Here’s why. | The review is rejected. The email gives the reason, and the date after which you can apply again when there is one. |
-| We’ve paused your account. Your balance is fine. | Your account is on hold. New payments, subscription charges and payouts stop. Your balance stays yours. |
+| We’re missing one thing, or the number of things | We need changes before we can approve. The email lists them. |
+| Your product is approved. | We approved your product. Your ID check is open: the email has the button **Start the ID check**. |
+| You’re approved. | Your ID check is approved. You can take live payments. |
+| We can’t approve you | The review is rejected. The email gives the reason, and the date after which you can apply again when there is one. |
+| We’ve paused your account | Your account is on hold. New payments, subscription charges and payouts stop. Your balance stays yours. |
 | You’re back on | The hold is lifted, and payments and payouts start again. |
 
 ## The identity check
 
 The identity check confirms who we pay. It exists only in live mode, because only a live payout sends real money. An owner or admin of the account completes it. A team member with a lower role cannot start it.
 
-For a new application, the identity check is the third thing on **Go live**: it opens right after you file what you sell, and we approve you once it has passed. The parts below on starting the check from **Home** and **Balances** are for a business that was approved without one, which does the check before its first payout.
+For a new application, the identity check is the second thing on **Go live**: it opens once we approved your product, and you are live once it is approved. The parts below on starting the check from **Home** and **Balances** are for a business that was approved without one, which does the check before its first payout.
+
+<Frame caption="The Go live page after we approved the product. The ID check is the one step left.">
+  <img src="/images/verification/go-live-product-approved.png" alt="The Go live page, 1 of 2 done. The title says: Your product is approved. One step left: go live. The card Go live lists your ID and a selfie, about 3 minutes, a proof of address for individuals if the ID shows none, and your payout account, about 2 minutes, with the button Start the ID check." />
+</Frame>
 
 ### Documents for the check
 
@@ -107,6 +116,7 @@ The confirmation names who we pay. Read that name. If it is wrong, contact suppo
 
 | Subject | When we send it |
 |---|---|
+| One step left: your ID check | We approved your product and the check is not done. We send it once, a few days after the approval. |
 | The amount, then "is waiting on one boring step" | You have money to pay out and the check has not passed. We send it a few days before each payout run, at most twice a month. |
 | Your money is safe, we just need to try that check again | The check did not go through. |
 
@@ -124,7 +134,7 @@ The holder name on your bank account should match your verified legal name. When
 
 ## Businesses managed by a platform
 
-A business that a [platform](/connect/overview) manages goes through the same two checks. The platform can file the business review for its client, and our reviewers see that the platform filed it. The identity check is the client's own: the platform gets an **ID check link** and sends it, and only the client can complete it. The platform finds the link on the business's page, under **Businesses** in the sidebar, in the **For you** card. When the check passes, the list shows **Identity verified** under the business's status. Another app of the same company is verified with that company: we review only its product, and it has no identity check of its own.
+A business that a [platform](/connect/overview) manages goes through the same two checks. The platform can file the business review for its client, and our reviewers see that the platform filed it. The identity check is the client's own: once we approved the business's product, the platform gets an **ID check link** and sends it, and only the client can complete it. The platform finds the link on the business's page, under **Businesses** in the sidebar, in the **For you** card. When the check passes, the list shows **Identity verified** under the business's status. Another app of the same company is verified with that company: we review only its product, and it has no identity check of its own.
 
 <Frame caption="The For you card on a client's business page, with the ID check link.">
   <img src="/images/verification/id-check-link.png" alt="The page of a client's business. The card For you shows the link ID check link, and the card Where it stands says of the identity check: We ask when your first payout is ready" />
@@ -132,9 +142,9 @@ A business that a [platform](/connect/overview) manages goes through the same tw
 
 ## From code
 
-- **What you sell, and your ID check**: `agenta verify submit` files what you sell and prints the link to your ID check, which only you can do. `agenta verify status` shows where your verification stands and the next step. See [Verify](/cli/verify).
+- **What you sell, and your ID check**: `agenta verify submit` files what you sell. Once we approved your product, run it again: it prints the link to your ID check, which only you can do. `agenta verify status` shows where your verification stands and the next step. See [Verify](/cli/verify).
 - **Through an AI agent**: an agent connected over MCP files the same answers. For your ID check it gives you the **Go live** page of the dashboard, where you open the check. See [MCP setup](/mcp/setup).
-- **Identity check for a client**: a platform gets the client's link with a live key. See [Create a verification link](/api-reference/businesses/verification-link).
+- **Identity check for a client**: a platform gets the client's link with a live key, once we approved the business's product. Before that the call answers `409 product_first`, and the `account.updated` event tells you when the product is approved. See [Create a verification link](/api-reference/businesses/verification-link).
 
 ## Next steps
 

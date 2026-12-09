@@ -1,10 +1,10 @@
 ---
 title: "Verify"
-description: "File what you sell from the terminal, get the link to your ID check, and see where your verification stands."
+description: "File what you sell from the terminal, get the link to your ID check once we approved it, and see where your verification stands."
 icon: "id-card"
 ---
 
-`agenta verify` files your business verification. To accept live payments we need three things from you, in this order: a test payment, what you sell, and your ID check. `agenta verify submit` files what you sell and prints the link to your ID check. The ID check is the one step only you can do. Test payments work before any of this.
+`agenta verify` files your business verification. To accept live payments we need two things from you, in this order: your product, which we approve first with no ID, then your ID check. `agenta verify submit` files what you sell. Once we approved it, the same command prints the link to your ID check. The ID check is the one step only you can do. Test payments work before any of this.
 
 ```bash
 agenta verify status
@@ -15,7 +15,7 @@ agenta verify status
 | Command | What it does |
 |---|---|
 | `agenta verify declaration` | The four statements you accept when you file. |
-| `agenta verify submit …` | File what you sell, and get the link to your ID check. |
+| `agenta verify submit …` | File what you sell. Once we approved it, get the link to your ID check. |
 | `agenta verify status` | Where your verification stands, and the next step. |
 | `agenta verify resubmit` | Send it back to us after you do what we asked. |
 
@@ -116,39 +116,45 @@ agenta verify submit \
 ```bash Output
   Sent.
   Business name: Acme.
-  One step left: your ID check
-  This last step is yours. Open this link and check your ID. Your AI assistant cannot do it for you.
-  https://…
-  About 3 minutes. Have your ID and your phone ready.
+  Your product is in review. Nothing to do now. We'll email you by Friday 11 December. You can keep testing.
+  Then: Your ID check and your payout account. Opens once your product is approved.
 ```
 
 ```json --json
 {
   "verification": {
     "state": "in_review",
-    "step": "id_check",
-    "label": "ID check needed",
-    "line": "One step left: a quick ID check, about 3 minutes. Have your ID and your phone ready.",
+    "step": "wait_review",
+    "label": "In review",
+    "line": "Your product is in review. Nothing to do now. We'll email you by Friday 11 December. You can keep testing.",
     "heldReason": null,
     "rejectReason": null,
     "cooldownUntil": null,
     "changesRequested": [],
+    "afterReview": "Then: Your ID check and your payout account. Opens once your product is approved.",
     "submitted": true
   },
   "goLive": {
-    "heading": "One step left: your ID check",
-    "line": "About 3 minutes. Have your ID and your phone ready."
+    "heading": "We are checking your product.",
+    "line": null
   },
-  "idCheck": {
-    "url": "https://…",
-    "onlyThePerson": true,
-    "say": "This last step is yours. Open this link and check your ID. Your AI assistant cannot do it for you."
-  },
+  "next": null,
   "business": { "id": "0b7c6a2e-4f1d-4e8a-9c3b-2d5e7f9a1b04", "name": "Acme" }
 }
 ```
 
+We check your product and email you the answer.
+
 ### Your ID check
+
+Once we approved your product, run `agenta verify submit` with no flags. Nothing new is filed, and it prints the link to your ID check:
+
+```bash Output
+  Your product is approved. One step left: go live
+  This last step is yours. Open this link and check your ID. Your AI assistant cannot do it for you.
+  https://…
+  A 3 minute ID check, then your payout account. Have your ID and your phone ready.
+```
 
 Open the link with your ID and your phone ready. The check is yours alone: an agent that ran the command gives you the link and stops there.
 
@@ -156,16 +162,7 @@ Open the link with your ID and your phone ready. The check is yours alone: an ag
 The link works for whoever opens it, and the person who completes the check is taken as the business. Do not pass it on.
 </Warning>
 
-To get the link back, run `agenta verify submit` again with no flags. Nothing new is filed:
-
-```bash Output
-  One step left: your ID check
-  This last step is yours. Open this link and check your ID. Your AI assistant cannot do it for you.
-  https://…
-  About 3 minutes. Have your ID and your phone ready.
-```
-
-Once you have sent your check, the command prints where it stands and no link.
+To get the link back, run the command again. Once you have sent your check, it prints where the check stands and no link.
 
 ### Who gets paid
 
@@ -180,7 +177,7 @@ When you file a website, we look for your badge on it. You can file without it, 
   <a href="…">…</a>
 ```
 
-Add it to your page. After your ID check, run `agenta verify submit --accept-declaration`: the filing looks at the page again.
+Add it to your page, then run `agenta verify submit --accept-declaration`: the filing looks at the page again.
 
 ### When we ask you to change something
 
@@ -198,28 +195,37 @@ Run again while we are checking, on hold, or after you are verified, the command
 
 ```bash Output
   Nothing was sent.
-  Your details are in review. Nothing to do now. We'll email you by Tuesday 8 December.
+  Your product is in review. Nothing to do now. We'll email you by Friday 11 December. You can keep testing.
+  Then: Your ID check and your payout account. Opens once your product is approved.
 ```
 
 ### For a business you manage
 
-If you run a platform, `agenta verify submit … --business <id>` files your client's verification for them. AgentaOS records that the platform filed it. Only your client can do their ID check, so the command ends with the command for their link:
+If you run a platform, `agenta verify submit … --business <id>` files your client's verification for them. AgentaOS records that the platform filed it. We check the product first. Only your client can do their ID check, so once we approved the product the command ends with the command for their link:
 
 ```bash Output
-  Sent.
   One step left: a quick ID check, about 3 minutes. Have your ID and your phone ready.
   Next: your client does the ID check. agenta businesses id-link 7c2e1d3f-9b5e-4d8c-0f32-4a7b8e9d0c21 prints their link.
 ```
 
 ### Through the MCP server
 
-The tool `agenta_verify_submit` files the same answers. An MCP connection signs in with an API key, and an ID check is opened for a signed-in person only. So the tool returns the **Go live** page of the dashboard in `idCheck.url`: open it and start your ID check there. The tool does not name your business: you name it in the dashboard.
+The tool `agenta_verify_submit` files the same answers. An MCP connection signs in with an API key, and an ID check is opened for a signed-in person only. So, once we approved your product, the tool returns the **Go live** page of the dashboard in `idCheck.url`: open it and start your ID check there. The tool does not name your business: you name it in the dashboard.
 
 ## Status
 
 ```bash
 agenta verify status
 ```
+
+While we check your product:
+
+```bash Output
+  Your product is in review. Nothing to do now. We'll email you by Friday 11 December. You can keep testing.
+  Then: Your ID check and your payout account. Opens once your product is approved.
+```
+
+Once we approved it:
 
 ```bash Output
   One step left: a quick ID check, about 3 minutes. Have your ID and your phone ready.
@@ -229,9 +235,9 @@ agenta verify status
 When we asked you to change something, it lists each ask:
 
 ```bash Output
-  1 thing to sort out before we can approve you
+  1 thing to sort out before we can approve your product
   Change what we asked below. Confirming your changes sends them back to us.
-    - We have not found our badge on example.com. We can approve you once it is there.
+    - We have not found our badge on example.com. We can approve your product once it is there.
   Next: change what we asked. agenta verify submit sends the changed answer.
 ```
 
@@ -241,7 +247,7 @@ The `Next` line names the one step that is yours:
 |---|---|
 | No test payment yet | `agenta pay checkout -a 50` |
 | Nothing filed yet, or rejected and free to apply again | `agenta verify submit` |
-| Your ID check is next | `agenta verify submit`, which prints your link |
+| We approved your product, and your ID check is next | `agenta verify submit`, which prints your link |
 | We asked you to change something you filed | `agenta verify submit` with the changed answer |
 | We asked a question, or for another business name | `agenta verify resubmit`, once you have done it |
 | Verified, no bank account | The **Payout accounts** page of the dashboard |
@@ -259,7 +265,7 @@ agenta verify resubmit
 
 ```bash Output
   Sent back to us. Nothing was retyped: the application already on file was reused.
-  Your details are in review. Nothing to do now. We'll email you by Tuesday 8 December.
+  Your product is in review. Nothing to do now. We'll email you by Friday 11 December. You can keep testing.
 ```
 
 The command sends only while we are waiting on you for something no filing answers. At any other time, and when the answer is a changed filing, it sends nothing and prints where your verification stands.
