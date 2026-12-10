@@ -2003,7 +2003,7 @@
         ],
         "operationId": "createBusinessVerificationLink",
         "summary": "Create a verification link",
-        "description": "The identity check link for your client. You send it; only your client can complete it. Needs a live key: a test key gets `403 live_key_required`. While a check is open, calling again returns the same check. `url` is `null` when the client is already verified. For another app of your own company it returns `409 identity_from_company`: its identity check is your company's. At most 10 a minute.",
+        "description": "The identity check link for your client. You send it; only your client can complete it. Needs a live key: a test key gets `403 live_key_required`. The check opens once we approve the business's product: before that it returns `409 product_first`. The `account.updated` event then carries `product_approved: true`. While a check is open, calling again returns the same check. `url` is `null` when the client is already verified. For another app of your own company it returns `409 identity_from_company`: its identity check is your company's. At most 10 a minute.",
         "parameters": [
           {
             "$ref": "#/components/parameters/BusinessId"
@@ -2055,17 +2055,29 @@
             }
           },
           "409": {
-            "description": "Another app of your own company: its identity check is your company's.",
+            "description": "The product is not approved yet (`product_first`), or another app of your own company: its identity check is your company's (`identity_from_company`).",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
                 },
-                "example": {
-                  "statusCode": 409,
-                  "code": "identity_from_company",
-                  "message": "This business is another app of your company. Its identity check is your company’s.",
-                  "timestamp": "2026-09-28T12:00:00.000Z"
+                "examples": {
+                  "product_first": {
+                    "value": {
+                      "statusCode": 409,
+                      "code": "product_first",
+                      "message": "This business’s ID check opens once we approve its product. We tell you with account.updated.",
+                      "timestamp": "2026-12-09T12:00:00.000Z"
+                    }
+                  },
+                  "identity_from_company": {
+                    "value": {
+                      "statusCode": 409,
+                      "code": "identity_from_company",
+                      "message": "This business is another app of your company. Its identity check is your company’s.",
+                      "timestamp": "2026-09-28T12:00:00.000Z"
+                    }
+                  }
                 }
               }
             }
