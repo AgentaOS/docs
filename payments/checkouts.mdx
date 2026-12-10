@@ -15,7 +15,7 @@ The hosted checkout has two steps. The order summary stays on the left: the prod
 ### Step 1: Your details
 
 <Frame caption="The Your details step. The country sets the tax, and a business buyer can add a VAT ID.">
-  <img src="/images/product/hosted-checkout-details.png" alt="The hosted checkout's Your details step for Plan A at 10 euros plus 24 percent tax, with email, full name, country, the Add VAT ID link, the discount code field, and Continue to payment" />
+  <img src="/images/product/hosted-checkout-details.png" alt="The hosted checkout's Your details step for Plan A at 10 euros plus 24 percent tax, with email, full name, country, the Add VAT ID link, and Continue to payment" />
 </Frame>
 
 The buyer fills in:
@@ -25,17 +25,19 @@ The buyer fills in:
 - **Billing address**, required only when the price before tax is above 100 in the checkout's currency. It is one line, with the hint "Street and number, postal code, city".
 - **Country**, required. The hint under it reads "Used to calculate tax on this purchase." After the buyer picks a country, the hint shows the new total, such as "Total updates to €12.40 including tax." For a country outside the scope of VAT, it reads "No tax for this country. Total stays the list price."
 - **Buying for a business? Add VAT ID**, a link that opens the VAT ID field. A valid EU VAT ID from another EU country is checked live, and reverse charge (0% VAT) applies only after that check passes.
-- **Discount code**, optional. See [Discount codes](/payments/discount-codes).
+- **Discount code**, optional. The field shows when you have a discount code that works on the product. See [Discount codes](/payments/discount-codes).
 
 If the product has [custom checkout fields](/payments/payment-links#custom-checkout-fields), they appear under **Asked by** followed by your business name. The buyer then clicks **Continue to payment**.
 
 ### Step 2: Review & pay
 
 <Frame caption="The Review & pay step. The order summary on the left states Sold by AgentaOS, merchant of record.">
-  <img src="/images/product/hosted-checkout-review.png" alt="The hosted checkout's Review and pay step with Paying as, the Card and Bank transfer options, the card form, and the Pay 12.40 euros button" />
+  <img src="/images/product/hosted-checkout-review.png" alt="The hosted checkout's Review and pay step with Paying as, the Card and Bank transfer options, the card form, the ticked box I agree to the Buyer Terms and Privacy Policy, and the Pay 12.40 euros button" />
 </Frame>
 
 The top of the step shows **Paying as** with the buyer's email and the total. The buyer can open it to check the country, VAT ID, and tax, or click **Edit details** to go back. Under **Card details**, the payment form offers **Card** and, for EUR payments, **Bank transfer**. The buyer clicks **Pay** followed by the amount. Apple Pay and Google Pay appear above the form on devices that support them. The buyer types card details into the secure card form; your server and ours never receive them.
+
+Above the **Pay** button, a box reads "I agree to the Buyer Terms and Privacy Policy." Each name links to its page. The box is ticked when the step opens. If the buyer clears the box, the Apple Pay and Google Pay buttons hide. A click on **Pay** then shows "Tick the box to continue." and no payment starts.
 
 After the payment clears, the buyer gets a receipt by email. If the product has a Success URL, the checkout sends the buyer there.
 
