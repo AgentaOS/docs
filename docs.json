@@ -85,7 +85,7 @@
               "mor/pricing",
               "mor/account-review",
               "mor/refunds-and-disputes",
-              "mor/account-health"
+              "mor/payment-health"
             ]
           },
           {
@@ -460,6 +460,10 @@
     "appearance": "dark"
   },
   "redirects": [
+    {
+      "source": "/mor/account-health",
+      "destination": "/mor/payment-health"
+    },
     {
       "source": "/guides/saas-subscriptions",
       "destination": "/guides/sell-a-subscription"
