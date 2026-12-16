@@ -1,30 +1,33 @@
 ---
 title: "Verify your business"
-description: "The two things we need before real money moves: your product, which we approve first, then your ID check."
+description: "Onboarding in two steps: a free product review, then your ID check."
 icon: "id-card"
 ---
 
-To accept live card and bank payments we need two things from you, in this order. Test mode needs neither, so you can build and test everything first.
+You can build and test everything in test mode with no verification. When you are ready for real payments, onboarding takes two steps.
 
-| Thing | What it is |
-|---|---|
-| Your product | A test payment, your website with our badge on it, and what you sell in a few words. We check it and approve it. No ID is needed. This is the **product review** |
-| Go live | Your ID check: a photo of your ID and a selfie, for the person or the company we pay. This is the **ID check**: KYC (know your customer) for a person, KYB (know your business) for a company. Then your payout account, which you can also add later |
+## Onboarding in two steps
 
-You do them on **Go live** in the dashboard sidebar, or from the terminal with [`agenta verify`](/cli/verify). First we approve your product. Then you do your ID check, and you are live when it is approved. An owner or admin of the account files the product and does the ID check. The ID check is done in person: nobody can do it for you.
+<Steps>
+  <Step title="Product review">
+    Make one test payment. Then give us your website, with our badge on it, and say what you sell in a few words. It is free and needs nothing private. We review it and email you, usually within a few hours.
+  </Step>
+  <Step title="ID check">
+    Once your product is approved, you take a photo of your ID and a selfie, for the person or the company we pay. It takes about 3 minutes. It is KYC (know your customer) for a person and KYB (know your business) for a company. Then you add your payout account, which you can also do later.
+  </Step>
+</Steps>
+
+<Tip>
+Your product comes first on purpose. If we cannot take it on, you never sent us your ID.
+</Tip>
+
+You do both steps on **Go live** in the dashboard sidebar, or from the terminal with [`agenta verify`](/cli/verify). An owner or admin of the account does them. The ID check is yours alone: nobody can do it for you.
 
 <Frame caption="The Go live page for a new seller. The product comes first, and it needs no ID.">
   <img src="/images/verification/go-live-two-things.png" alt="The Go live page, 0 of 2 done. The title says: To accept live payments, we need 2 things from you. The card Your product lists a test payment, your website with our badge on it, and what you sell in a few words, with the button Make a test payment. The card Go live says: Your ID check and your payout account. Opens once your product is approved." />
 </Frame>
 
-## Onboarding in two steps
-
-1. **Product review.** Free, and nothing private: your website and what you sell.
-2. **ID check.** Only once your product is approved. It is KYC for a person and KYB for a company.
-
-If we cannot take your product on, you never sent us your ID.
-
-The identity check runs once. When it passes, it covers every later payout. A business that was approved without an identity check does it before its first payout: see [The identity check](#the-identity-check).
+The ID check runs once. When it passes, it covers every later payout. A business that was approved without an ID check does it before its first payout: see [The identity check](#the-identity-check).
 
 ## The product review
 
