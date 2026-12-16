@@ -83,7 +83,7 @@
               "mor/supported-countries",
               "mor/tax",
               "mor/pricing",
-              "mor/account-review",
+              "mor/product-review",
               "mor/refunds-and-disputes",
               "mor/payment-health"
             ]
@@ -460,6 +460,10 @@
     "appearance": "dark"
   },
   "redirects": [
+    {
+      "source": "/mor/account-review",
+      "destination": "/mor/product-review"
+    },
     {
       "source": "/mor/account-health",
       "destination": "/mor/payment-health"
