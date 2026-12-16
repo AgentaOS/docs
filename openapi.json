@@ -220,7 +220,7 @@
         ],
         "operationId": "createBankAccount",
         "summary": "Add a bank account",
-        "description": "Save a bank account for the business. Where the bank offers a name check, it runs at once: a clear mismatch is saved but never paid, and `payableReason` says so. Needs a live key. For a platform acting on a business it manages, bank accounts by API must have been opened for your platform; ask us. Every account added through a platform's key is emailed to the platform's owner and to the business's owner. The account number is never stored: we keep the last four characters and a hash.",
+        "description": "Save a bank account for the business. A business holds at most 3 active bank accounts of its own in one currency; remove one to add another. Where the bank offers a name check, it runs at once: a clear mismatch is saved but never paid, and `payableReason` says so. Needs a live key. For a platform acting on a business it manages, bank accounts by API must have been opened for your platform; ask us. Every account added through a platform's key is emailed to the platform's owner and to the business's owner. The account number is never stored: we keep the last four characters and a hash.",
         "requestBody": {
           "required": true,
           "content": {
@@ -252,7 +252,7 @@
             }
           },
           "400": {
-            "description": "The form was refused. `RECIPIENT_INVALID` has one entry per field in `fieldErrors`; `PARTNER_REFUSED` means our banking partner refused it. A request whose own fields are malformed (for example `currency` not three capital letters, or `accountHolderName` over 140 characters) gets the standard validation error instead, with no `code` and no `fieldErrors`.",
+            "description": "The form was refused. `RECIPIENT_INVALID` has one entry per field in `fieldErrors`; `PARTNER_REFUSED` means our banking partner refused it; `PAYOUT_ACCOUNT_LIMIT` means the business already holds 3 active bank accounts of its own in that currency. A request whose own fields are malformed (for example `currency` not three capital letters, or `accountHolderName` over 140 characters) gets the standard validation error instead, with no `code` and no `fieldErrors`.",
             "content": {
               "application/json": {
                 "schema": {
