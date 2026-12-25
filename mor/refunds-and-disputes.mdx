@@ -77,20 +77,21 @@ A dispute starts when a buyer asks their bank to reverse a charge. If the bank d
 
 ### Dispute notices
 
-- **An email** with the subject "A buyer wants their €12.40 back. We need a few things.", with the amount of your sale. When the bank sets a date for an answer, the email gives it.
-- **On the sale**, in the transaction list, the status **Disputed**.
-- **On your balance**, an **In dispute** row: "We dispute these for you." Open the row to see **Sales**, "Back if you win", and **Dispute fees charged**.
+- **An email** with the subject "A buyer wants their €12.40 back. We need one thing.", with the amount of your sale. It says what the buyer told their bank, what we need from you, and by which day. If nothing is missing, the subject is only "A buyer wants their €12.40 back".
+- **On the sale**, in the transaction list, the status **Disputed**. The tab **Disputes** in **Transactions** lists the sales a bank asked about.
+- **On the page of the sale**, the card **Chargeback Shield**, with what the buyer said and the **Dispute fee**.
 
-The money from a disputed sale stays out of your payouts until the dispute ends. See [Payouts](/payouts/overview).
+The bank holds the money of a disputed sale, so it is not in your balance until the dispute ends. The dispute fee comes off **Available now**, which can go below zero. See [Your balance](/payouts/overview#your-balance).
 
 ### Send your evidence
 
-You do not file anything from the dashboard. Reply to the dispute email with what you have, before the date in the email, or as soon as you can when the email has no date. The email asks for:
+Click **Protect this sale** in the email, or open the sale and click the same button on the card **Chargeback Shield**. The panel asks for the one file that helps most, for example a picture of what you gave the buyer. Add it before the day on the card. You can also add your messages with the buyer and a note for the bank.
 
-- What the buyer bought, and when they got it.
-- Any logs that show they used it.
-- Your messages with them.
-- Your refund and delivery terms as they stood that day.
+We write the answer and send it. We add the payment, the receipt, the Buyer Terms the buyer agreed to, and everything we recorded that the buyer did with the product.
+
+Some card networks do not let sellers answer a dispute. The email then says so, and the money goes back to the buyer.
+
+You can do more before a dispute: add a file to a sale on the day you deliver, or let your app report what buyers use. See [Chargeback Shield](/guides/chargeback-shield).
 
 ### If you win
 
@@ -105,7 +106,7 @@ The sale shows **Charged back**, and its money does not come back. On the API th
 | Before the sale was paid to you | The sale amount, plus the dispute fee. The sale's money was never paid to you, so it leaves your balance, and the AgentaOS fee on it is not returned. |
 | After the sale was paid to you | The sale amount, plus the dispute fee. Any reserve AgentaOS still holds on that sale is applied first. |
 
-The dispute fee is €35 on a EUR sale and $35 on a USD sale, once per dispute, whether the dispute is won or lost. An inquiry from the buyer's bank costs the same €35 or $35, and the fee is not returned when the inquiry closes without a chargeback (`warning_closed` on the [`dispute.closed`](/webhooks/events) webhook). AgentaOS takes what you owe from your next payouts. The payout statement shows it as a **Returned · Disputed sale** line.
+The dispute fee is €35 on a EUR sale and \$35 on a USD sale, once per dispute, whether the dispute is won or lost. An inquiry from the buyer's bank costs the same €35 or \$35, and the fee is not returned when the inquiry closes without a chargeback (`warning_closed` on the [`dispute.closed`](/webhooks/events) webhook). AgentaOS takes what you owe from your next payouts. The payout statement shows it as a **Returned · Disputed sale** line.
 
 If a platform manages your account and a dispute opens after its share was paid, the platform returns that share. A share that was not paid yet is held, and it is never paid if you lose. The platform does not pay the dispute fee.
 

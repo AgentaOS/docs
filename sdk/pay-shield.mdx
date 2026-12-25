@@ -1,0 +1,45 @@
+---
+title: "Shield"
+description: "Shield your sales from friendly fraud and other disputes with agentaos.shield: report what a buyer did with a purchase."
+icon: "shield-check"
+---
+
+`agentaos.shield` records what a buyer did with their purchase. If the buyer disputes the payment, AgentaOS sends the record to their bank with the answer. For the events and where to put the call, see [Chargeback Shield](/guides/chargeback-shield).
+
+## `shield.capture(params)`
+
+```typescript
+await agentaos.shield
+  .capture({
+    checkoutId: 'mZrESFyR7RC9RPsJfZCVkg',
+    event: 'content.opened',
+    item: 'Lesson 1',
+  })
+  .catch(console.error); // a failed report must not stop your page
+```
+
+Send `checkoutId` or `subscriptionId`, exactly one of the two.
+
+<ParamField body="checkoutId" type="string">The checkout the buyer paid: `sessionId` of its `checkout.session.completed` event.</ParamField>
+<ParamField body="subscriptionId" type="string">The subscription: `id` of its `subscription.created` event.</ParamField>
+<ParamField body="event" type="ShieldEvent" required>One of `access.granted`, `content.opened`, `file.downloaded`, `buyer.signed_in`, `feature.used`, `license.activated`, `work.delivered`, `work.accepted`, `meeting.held`.</ParamField>
+<ParamField body="item" type="string">What it was about, on one line of up to 80 characters: a lesson, a file, a feature. An "@" is refused.</ParamField>
+
+Returns `{ recorded: true }`, also when the same event with the same `item` is already on record for the day.
+
+| It throws | When |
+|---|---|
+| [`ValidationError`](/sdk/pay-errors) | A field is wrong. The message names it. |
+| [`NotFoundError`](/sdk/pay-errors) | The purchase is not yours in this mode. |
+| [`IdempotencyError`](/sdk/pay-errors), status `409` | The purchase is not paid yet. |
+
+## Next steps
+
+<Columns cols={2}>
+  <Card title="Chargeback Shield" icon="shield-check" href="/guides/chargeback-shield">
+    The nine events, with an example for each kind of product.
+  </Card>
+  <Card title="Webhooks" icon="bell" href="/sdk/pay-webhooks">
+    Where the ids of a checkout and a subscription come from.
+  </Card>
+</Columns>

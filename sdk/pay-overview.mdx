@@ -109,6 +109,7 @@ The client exposes one property per resource. All of them share the same auth an
 | `agentaos.invoices` | `list` `retrieve` `void` `downloadPdf` `downloadStatement` `exportCsv` `getReceipt` `sendReceipt` | Tax-compliant invoice records and their PDFs/CSV. [Docs →](/sdk/pay-invoices) |
 | `agentaos.customers` | `list` | Buyers who have paid you. [Docs →](/sdk/pay-customers) |
 | `agentaos.transactions` | `list` | Unified ledger of confirmed inbound and outbound payments. |
+| `agentaos.shield` | `capture` | What a buyer did with a purchase, to shield the sale from a dispute. [Docs →](/sdk/pay-shield) |
 | `agentaos.webhooks` | `verify` | Local HMAC signature verification, no network call. [Docs →](/sdk/pay-webhooks) |
 
 <Note>

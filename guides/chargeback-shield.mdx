@@ -1,0 +1,157 @@
+---
+title: "Chargeback Shield"
+description: "Shield your sales from friendly fraud and other disputes: show what you delivered, report what buyers use, and we answer the bank for you."
+icon: "shield-check"
+---
+
+When a buyer disputes a payment, their bank asks two things: did they get the product, and did they use it? AgentaOS answers the bank for you. We send the payment, the receipt, and the terms the buyer agreed to. Only you can show the rest.
+
+Some disputes are **friendly fraud**: the buyer got the product, and asks their bank for the money back anyway. A record of what they got and used is your answer to that.
+
+There are three ways to shield a sale. Use the ones that fit what you sell.
+
+| Way | Good for | What you do |
+|---|---|---|
+| [Files in your AgentaOS store](/guides/set-up-your-store) | Downloads | Nothing. We record each delivery and each download. |
+| [A file on the sale](#protect-one-sale) | Services, and any single sale | Add a file on the sale's page. |
+| [One call from your app](#report-use-from-your-app) | Courses, memberships, and software | Add the call once. It records every buyer. |
+
+The buyer's bank decides, so Chargeback Shield does not promise a win. What a lost dispute costs is in [Refunds and disputes](/mor/refunds-and-disputes#disputes-and-chargebacks).
+
+## Protect one sale
+
+You can do this on a card sale before a dispute, and until our answer is with the bank.
+
+<Steps>
+  <Step title="Open the sale">
+    In the dashboard, click **Transactions** and click the sale. The tab **Disputes** lists the sales a bank asked about, with the day we need your file.
+  </Step>
+  <Step title="Click Protect this sale">
+    The button is on the card **Chargeback Shield**. The panel that opens asks for the one file that helps most for this sale. If a sale without a dispute has no such card, nothing is missing: we already recorded that the buyer got the product or used it.
+  </Step>
+  <Step title="Add a PDF or pictures">
+    The file is saved at once. The panel then says "Ready", and you can add two more files and a note for the bank.
+  </Step>
+</Steps>
+
+<Frame caption="The panel asks for the file that helps most. Here, the buyer told their bank that they did not get the product.">
+  <img src="/images/disputes/protect-this-sale.png" alt="A sale of 35.96 euros with the panel Protect this sale open. It says: The buyer says they did not get it. Show what you gave the buyer. A picture of the files, the lesson page or the email with access. Below is a box to add a PDF or up to 6 pictures, and the line You sold digital goods with a Change link." />
+</Frame>
+
+The panel names what you sold. If it is wrong, click **Change** and pick **Digital goods**, **Software**, or **Service**.
+
+### Files that help
+
+| You sell | First | Then | Your messages |
+|---|---|---|---|
+| Digital goods | What you gave the buyer: the files, the lesson page, or the email with access | Views or downloads, or their progress, with dates | Email or chat with the buyer |
+| Software | The buyer's account: their name or email, the plan, and the start date | What they did in it: sign-ins, projects, or exports, with dates | Email or chat with the buyer |
+| Services | The work you delivered, or the email you sent it with, and the date | What you agreed on: the order, the brief, or the contract, with the price | The buyer's answer to your work: an OK, a thank you, or change requests |
+
+### File limits
+
+- One PDF, or up to 6 pictures, for each of the three.
+- 4 MB together for one sale. That is the most a bank takes.
+- A very long picture, such as a whole chat, is refused, because a bank cannot read it. Add it in parts.
+- You can remove a file until our answer is with the bank.
+
+For a service, add the finished work on the day you deliver it. Nothing else can record it, and it is ready if the buyer ever goes to their bank.
+
+## Report use from your app
+
+This part is for developers. If an AI assistant builds your app, connect it to AgentaOS and ask: "Set up Chargeback Shield in my app." See [Build with AI agents](/agents/overview).
+
+Call [`shield.capture`](/sdk/pay-shield) on your server at the moment the buyer does something with their purchase:
+
+```typescript
+await agentaos.shield
+  .capture({
+    checkoutId: 'mZrESFyR7RC9RPsJfZCVkg',
+    event: 'content.opened',
+    item: 'Lesson 1',
+  })
+  .catch(console.error); // a failed report must not stop your page
+```
+
+`checkoutId` is the `sessionId` of the `checkout.session.completed` event. Store it with your user when you unlock access. For a subscription, send `subscriptionId`, the `id` of the `subscription.created` event, in its place.
+
+Without the SDK, send the same fields to [`POST /gateway/shield`](/api-reference/shield/report).
+
+### The nine events
+
+| You sell | `event` | Send it when | The bank reads |
+|---|---|---|---|
+| Digital goods | `access.granted` | You gave the buyer access | Access given |
+| | `content.opened` | The buyer opened a lesson, a page, or a video | Opened: Lesson 1 |
+| | `file.downloaded` | The buyer downloaded a file | Downloaded: Brand kit |
+| Software | `buyer.signed_in` | The buyer signed in | Signed in |
+| | `feature.used` | The buyer used your app or its API | Used: Image export |
+| | `license.activated` | The buyer activated a license | License activated |
+| Services | `work.delivered` | You handed over work | Work delivered: Logo, first version |
+| | `work.accepted` | The buyer approved the work | Work accepted: Logo, first version |
+| | `meeting.held` | A call or a session with the buyer took place | Meeting held: Kick-off call |
+
+Use any name that fits: a course with coaching uses names from two rows. `access.granted` alone does not show use, because the buyer did nothing yet. Report what they do next too.
+
+### One example for each kind
+
+<CodeGroup>
+
+```typescript Course
+// The page of a lesson, after you checked that the buyer has access.
+await agentaos.shield
+  .capture({ checkoutId: user.checkoutId, event: 'content.opened', item: lesson.title })
+  .catch(console.error);
+```
+
+```typescript Software
+// The route of a paid feature.
+await agentaos.shield
+  .capture({ subscriptionId: user.subscriptionId, event: 'feature.used', item: 'Image export' })
+  .catch(console.error);
+```
+
+```typescript Service
+// When you mark a job as delivered.
+await agentaos.shield
+  .capture({ checkoutId: job.checkoutId, event: 'work.delivered', item: 'Logo, first version' })
+  .catch(console.error);
+```
+
+</CodeGroup>
+
+### Rules for the record
+
+- **The time is ours.** It is the moment the call reaches us, so report each event when it happens. You cannot add one for last week.
+- **Report every time.** The same event with the same `item` is kept once a day, in UTC. A purchase keeps up to 20 lines a day.
+- **`item` is one short line** of up to 80 characters: the lesson, the file, or the feature. An "@" is refused, so that no email address is stored by mistake.
+- **The purchase must be paid.** Before that, the call answers `409`.
+- **Test and live are separate.** Your key decides which one you write to.
+
+## Check the record
+
+Pay for your product with a [test card](/getting-started/test-mode), open it as your buyer would, and look at the sale in the dashboard. The card **What the buyer got** lists each line with its time, for example "Opened: Lesson 1".
+
+If the line is missing, the call failed. Look at the error it returned: `404` means that the id belongs to another business or to the other mode.
+
+## Sales that count
+
+Before your first payout, **Balances** shows how many of your recent card sales show delivery or use, for example "1 of 3 card sales can show it." Recent means from the last 90 days, and at least 3 days old. A sale counts when one of these is on record:
+
+- Your AgentaOS store delivered it.
+- Your app reported any event except `access.granted`.
+- You added the first file of the panel: what you gave the buyer, their account, or the work you delivered. For digital goods and software, a file that shows they used it counts too.
+
+## Next steps
+
+<Columns cols={3}>
+  <Card title="Refunds and disputes" icon="rotate-left" href="/mor/refunds-and-disputes">
+    What a dispute costs, and what happens when you win or lose.
+  </Card>
+  <Card title="SDK: shield" icon="code" href="/sdk/pay-shield">
+    Every field of `shield.capture`.
+  </Card>
+  <Card title="Payment health" icon="heart-pulse" href="/mor/payment-health">
+    Your dispute rate, and your payout level.
+  </Card>
+</Columns>

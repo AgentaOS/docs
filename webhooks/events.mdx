@@ -26,7 +26,7 @@ Each event type below lists every trigger in the platform. [Which action fires w
 | `subscription.updated` | A cancel is scheduled. A scheduled cancel is resumed. An upgrade is applied. A downgrade is scheduled. A scheduled downgrade is reverted. A scheduled downgrade takes over at the period end. | Store the payload as the subscription's latest state. |
 | `subscription.canceled` | The status becomes `canceled`: at the period end after a scheduled cancel, right away when AgentaOS refunds one of the subscription's sales, or when the card processor ends the subscription for another reason. | Remove access. |
 | `refund.created` | AgentaOS refunds one of your sales, after your refund request or on its own. The buyer gets the whole amount back. | Take back what the buyer got: access, a license key, a download. |
-| `dispute.created` | AgentaOS finds a new dispute on one of your sales. | Mark the order as disputed and reply to our dispute email with your evidence; AgentaOS answers the buyer's bank. |
+| `dispute.created` | AgentaOS finds a new dispute on one of your sales. | Mark the order as disputed and [add a file on the sale](/mor/refunds-and-disputes#send-your-evidence); AgentaOS answers the buyer's bank. |
 | `dispute.closed` | A dispute closes in your favor, or a bank inquiry closes without a chargeback. A lost dispute sends no event. | Clear the disputed mark on the order. |
 | `send.completed` | An outbound stablecoin send that you started is confirmed. | Mark the payout as paid. |
 | `send.failed` | An outbound stablecoin send that you started fails: the broadcast fails, for example on a network error or an insufficient balance, or the transaction reverts on-chain. | Retry the send. |

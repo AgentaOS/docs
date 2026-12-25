@@ -50,6 +50,10 @@
       "description": "The unified activity feed: every inbound payment and outbound send, across every rail, in one list."
     },
     {
+      "name": "Chargeback Shield",
+      "description": "Shield your sales from friendly fraud and other disputes: report what a buyer did with a purchase. If they dispute the payment, we send this record to their bank with the answer."
+    },
+    {
       "name": "Discount Codes",
       "description": "Codes a buyer types at checkout on a subscription plan. The code string is yours, so two merchants can both run SAVE20. A code may also carry no discount at all, so you can see who a referral brought in without giving money away. Terms are fixed once created: to change them, archive the code and create another."
     },
@@ -744,7 +748,65 @@
             }
           },
           {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "description": "Where a checkout stands now. `open` can still be paid, `ended` ran out of time or was cancelled. `unfinished` lists the buyers who pressed Pay and never paid, without those whose bank transfer is on its way. Leaves out the checkouts behind subscription renewals, which no buyer opened. Use it instead of `status`, which keeps saying `open` after the time is up.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "open",
+                "completed",
+                "ended",
+                "unfinished"
+              ]
+            }
+          },
+          {
             "$ref": "#/components/parameters/NetworksFilter"
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Part of the buyer's email.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "Opened on or after this day. ISO 8601.",
+            "schema": {
+              "type": "string",
+              "example": "2026-12-01"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "Opened on or before this instant. ISO 8601. A day alone means its first moment, so add a time to include the whole day.",
+            "schema": {
+              "type": "string",
+              "example": "2026-12-31T23:59:59"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "description": "The order. `-created` (the default) puts the newest first.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "created",
+                "-created"
+              ]
+            }
           }
         ],
         "responses": {
@@ -754,6 +816,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CheckoutListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A filter is not valid: `state`, `status`, `from`, `to` or `sort`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -774,7 +846,7 @@
         ],
         "operationId": "getCheckout",
         "summary": "Retrieve a checkout",
-        "description": "Adds a computed `amount` (the effective price: `amount_override`, else the linked payment link's amount) and `charged` (what this checkout actually took, off the transaction it booked — a different figure whenever an intro price or a discount is involved), plus the link's own `link_amount`/`link_currency`/`link_description`, and the checkout's `transactions` and `invoices` arrays.",
+        "description": "Adds a computed `amount` (the effective price: `amount_override`, else the linked payment link's amount) and `charged` (what this checkout actually took, off the transaction it booked — a different figure whenever an intro price or a discount is involved), plus the link's own `link_name`/`link_amount`/`link_currency`/`link_description`, and the checkout's `transactions` and `invoices` arrays.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SessionId"
@@ -890,6 +962,92 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Only these statuses. Repeat the parameter for more than one. A list of only `active` and `trialing` comes in the order of the next charge; every other list is newest first.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "incomplete",
+                  "incomplete_expired",
+                  "trialing",
+                  "active",
+                  "past_due",
+                  "canceled",
+                  "unpaid",
+                  "paused"
+                ]
+              }
+            }
+          },
+          {
+            "name": "customerId",
+            "in": "query",
+            "required": false,
+            "description": "Only the subscriptions of this customer.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Part of the subscriber's name or email.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "linkId",
+            "in": "query",
+            "required": false,
+            "description": "Only subscriptions to this product.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "Created on or after this day. ISO 8601.",
+            "schema": {
+              "type": "string",
+              "example": "2026-12-01"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "Created on or before this instant. ISO 8601. A day alone means its first moment, so add a time to include the whole day.",
+            "schema": {
+              "type": "string",
+              "example": "2026-12-31T23:59:59"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "description": "The order. `created` puts the oldest first, `-created` the newest. A subscription that will end has no next charge, so `next_charge` puts it last both ways.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "created",
+                "-created",
+                "next_charge",
+                "-next_charge"
+              ]
+            }
           }
         ],
         "responses": {
@@ -903,8 +1061,54 @@
               }
             }
           },
+          "400": {
+            "description": "A filter is not valid: `status`, `customerId`, `linkId`, `from`, `to` or `sort`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/gateway/subscriptions/{id}": {
+      "get": {
+        "tags": [
+          "Subscriptions"
+        ],
+        "operationId": "getSubscription",
+        "summary": "Get one subscription",
+        "description": "The same object as one item in the list.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SubscriptionId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The subscription.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Subscription"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
@@ -1204,10 +1408,43 @@
             "$ref": "#/components/parameters/InvoiceStatus"
           },
           {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Part of the invoice number, or of the buyer's name or email.",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
             "$ref": "#/components/parameters/FiatCurrency"
           },
           {
             "$ref": "#/components/parameters/NetworksFilter"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "description": "The order. `-issued` (the default) puts the newest first.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "issued",
+                "-issued"
+              ]
+            }
+          },
+          {
+            "name": "customerId",
+            "in": "query",
+            "required": false,
+            "description": "Only the invoices of this customer.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         ],
         "responses": {
@@ -1305,10 +1542,43 @@
             "$ref": "#/components/parameters/InvoiceStatus"
           },
           {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Part of the invoice number, or of the buyer's name or email.",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
             "$ref": "#/components/parameters/FiatCurrency"
           },
           {
             "$ref": "#/components/parameters/NetworksFilter"
+          },
+          {
+            "name": "customerId",
+            "in": "query",
+            "required": false,
+            "description": "Only the invoices of this customer.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "description": "The order. `-issued` (the default) puts the newest first.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "issued",
+                "-issued"
+              ]
+            }
           }
         ],
         "responses": {
@@ -1619,6 +1889,75 @@
         }
       }
     },
+    "/gateway/shield": {
+      "post": {
+        "tags": [
+          "Chargeback Shield"
+        ],
+        "operationId": "reportShieldEvent",
+        "summary": "Report what a buyer did",
+        "description": "Records what a buyer did with their purchase: they opened a lesson, used your app, or approved your work. If the buyer disputes the payment, AgentaOS sends this record to their bank with the answer. Send it from your server, at the moment it happens: the time of the record is the time the call reaches us, and you cannot set it. Name the purchase with `checkoutId` or `subscriptionId`, exactly one of the two. The same event with the same `item` is kept once a day (UTC), and a purchase takes at most 20 records a day; a call above that still answers `200`. Works in test and live; the key you sign with decides the mode. Returns `400` when a field is wrong, with the list of names when `event` is not one of them; `404` (`Purchase not found.`) when the purchase is not yours in this mode; and `409` (`This purchase is not paid yet.`) before the payment.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShieldEventRequest"
+              },
+              "example": {
+                "checkoutId": "mZrESFyR7RC9RPsJfZCVkg",
+                "event": "content.opened",
+                "item": "Lesson 1"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The event is recorded, or it was already there.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "recorded"
+                  ],
+                  "properties": {
+                    "recorded": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  }
+                },
+                "example": {
+                  "recorded": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/NotYourBusiness"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
     "/gateway/all-transactions": {
       "get": {
         "tags": [
@@ -1640,6 +1979,16 @@
                 "outbound"
               ],
               "default": "all"
+            }
+          },
+          {
+            "name": "linkId",
+            "in": "query",
+            "required": false,
+            "description": "Only the sales of this product.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           },
           {
@@ -1678,7 +2027,7 @@
             }
           },
           "400": {
-            "description": "A filter is not valid: `from`, `to`, `status`, `fiatCurrency` or `direction`.",
+            "description": "A filter is not valid: `from`, `to`, `status`, `fiatCurrency`, `linkId` or `direction`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4728,6 +5077,12 @@
                 ],
                 "description": "Computed effective price: amount_override, else the linked payment link's amount."
               },
+              "link_name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "link_amount": {
                 "type": [
                   "number",
@@ -4869,6 +5224,7 @@
             },
             "required": [
               "amount",
+              "link_name",
               "link_amount",
               "link_currency",
               "link_description",
@@ -4886,6 +5242,10 @@
             "type": "string",
             "format": "uuid",
             "description": "Use this as the :id path parameter to cancel."
+          },
+          "customerId": {
+            "type": "string",
+            "format": "uuid"
           },
           "customerEmail": {
             "type": [
@@ -5007,6 +5367,11 @@
             "format": "date-time",
             "description": "When cancellation was requested; null if not canceled."
           },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the buyer subscribed."
+          },
           "effectiveCancelDate": {
             "type": [
               "string",
@@ -5019,6 +5384,14 @@
             "type": "string",
             "format": "uuid",
             "description": "Same UUID as checkouts.create({ linkId }) / product page Copy link ID."
+          },
+          "paidLaterAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Only on a checkout that was never finished (`incomplete`, `incomplete_expired`): when the same buyer paid on a later one. null otherwise."
           },
           "discount": {
             "type": [
@@ -5061,7 +5434,10 @@
           "canceledAt",
           "effectiveCancelDate",
           "linkId",
-          "discount"
+          "discount",
+          "customerId",
+          "createdAt",
+          "paidLaterAt"
         ]
       },
       "SubscriptionListResponse": {
@@ -6197,6 +6573,27 @@
             "format": "uuid",
             "description": "The matching invoice, joined for convenience. null for outbound rows. Only on `GET /gateway/all-transactions`: the sale rows inside a product or checkout detail leave it out."
           },
+          "saleKind": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "new_customer",
+              "renewal",
+              "plan_change",
+              "returning_customer",
+              null
+            ],
+            "description": "Who paid. `new_customer` is this customer's first sale with you. `renewal` is a later charge of a subscription. null when the buyer is not a customer on file, and on money that went out. On `GET /gateway/all-transactions` and on the sale rows of a checkout."
+          },
+          "customerName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The buyer's name in your customer record. null when they gave none, when the buyer is not a customer on file, and on money that left. On `GET /gateway/all-transactions` and on the sale rows of a checkout."
+          },
           "payment_link_id": {
             "type": [
               "string",
@@ -6214,7 +6611,8 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "description": "What was bought: the line on the sale's invoice, else the text of the payment itself."
           },
           "created_at": {
             "type": "string",
@@ -6648,7 +7046,7 @@
               },
               "timesRedeemed": {
                 "type": "integer",
-                "description": "How many subscribers redeemed this code."
+                "description": "How many buyers used this code, on plans and one-time products together."
               },
               "maxRedemptions": {
                 "type": [
@@ -6893,7 +7291,7 @@
           "amountOffMinor": {
             "type": "integer",
             "minimum": 1,
-            "description": "Integer minor units. The currency is the one the products in `productIds` share (they must all use one), or your settlement currency when the code works on every product. It comes off the total the buyer pays, VAT included."
+            "description": "Integer minor units. The currency is the one the products in `productIds` share (they must all use one), or, when the code works on every product, the one currency you sell in (your settlement currency if you sell in none or in more than one). The code works only on a price in that currency. It comes off the total the buyer pays, VAT included."
           },
           "maxRedemptions": {
             "type": "integer",
@@ -7150,6 +7548,45 @@
             "items": {
               "$ref": "#/components/schemas/Payout"
             }
+          }
+        }
+      },
+      "ShieldEventRequest": {
+        "type": "object",
+        "required": [
+          "event"
+        ],
+        "description": "What the buyer did, and with which purchase. Send `checkoutId` or `subscriptionId`, exactly one of the two.",
+        "properties": {
+          "checkoutId": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "The checkout the buyer paid: `data.session_id` of its `checkout.session.completed` event."
+          },
+          "subscriptionId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The subscription: `data.id` of its `subscription.created` event."
+          },
+          "event": {
+            "type": "string",
+            "enum": [
+              "access.granted",
+              "content.opened",
+              "file.downloaded",
+              "buyer.signed_in",
+              "feature.used",
+              "license.activated",
+              "work.delivered",
+              "work.accepted",
+              "meeting.held"
+            ],
+            "description": "What happened. Every name except `access.granted` shows that the buyer got the product or used it."
+          },
+          "item": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "What it was about, on one line: a lesson, a file, a feature. An \"@\" is refused, so that no email address is stored by mistake."
           }
         }
       }
