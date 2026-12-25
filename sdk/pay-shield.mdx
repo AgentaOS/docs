@@ -4,7 +4,7 @@ description: "Shield your sales from friendly fraud and other disputes with agen
 icon: "shield-check"
 ---
 
-`agentaos.shield` records what a buyer did with their purchase. If the buyer disputes the payment, AgentaOS sends the record to their bank with the answer. For the events and where to put the call, see [Chargeback Shield](/guides/chargeback-shield).
+`agentaos.shield` records what a buyer did with their purchase. If the buyer disputes the payment, AgentaOS sends the record to their bank with the answer. For the events and where to put the call, see [Dispute Shield](/guides/dispute-shield).
 
 ## `shield.capture(params)`
 
@@ -36,7 +36,7 @@ Returns `{ recorded: true }`, also when the same event with the same `item` is a
 ## Next steps
 
 <Columns cols={2}>
-  <Card title="Chargeback Shield" icon="shield-check" href="/guides/chargeback-shield">
+  <Card title="Dispute Shield" icon="shield-check" href="/guides/dispute-shield">
     The nine events, with an example for each kind of product.
   </Card>
   <Card title="Webhooks" icon="bell" href="/sdk/pay-webhooks">

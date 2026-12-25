@@ -50,7 +50,7 @@
       "description": "The unified activity feed: every inbound payment and outbound send, across every rail, in one list."
     },
     {
-      "name": "Chargeback Shield",
+      "name": "Dispute Shield",
       "description": "Shield your sales from friendly fraud and other disputes: report what a buyer did with a purchase. If they dispute the payment, we send this record to their bank with the answer."
     },
     {
@@ -1892,7 +1892,7 @@
     "/gateway/shield": {
       "post": {
         "tags": [
-          "Chargeback Shield"
+          "Dispute Shield"
         ],
         "operationId": "reportShieldEvent",
         "summary": "Report what a buyer did",

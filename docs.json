@@ -127,7 +127,7 @@
               "guides/sell-a-subscription",
               "guides/go-live",
               "guides/set-up-your-store",
-              "guides/chargeback-shield",
+              "guides/dispute-shield",
               "guides/migrate-from-lemon-squeezy",
               "guides/build-a-platform",
               "guides/ai-agent"
@@ -264,7 +264,7 @@
                 ]
               },
               {
-                "group": "Chargeback Shield",
+                "group": "Dispute Shield",
                 "expanded": false,
                 "pages": [
                   "api-reference/shield/report"
