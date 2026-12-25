@@ -166,34 +166,43 @@ Quote moving a subscription to another plan. Read-only: nothing is charged or sc
 ```typescript
 const quote = await agentaos.subscriptions.previewPlanChange(sub.id, PRO_PLUS_LINK_ID);
 // quote.direction      'upgrade' | 'downgrade' | 'revert'
-// quote.dueTodayMinor  charged now (0 for a downgrade)
+// quote.dueTodayMinor  due now (0 for a downgrade)
 // quote.effectiveAt    upgrade: now; downgrade: the current period end
 // quote.prorationDate  pass it to changePlan
+// quote.requiresBuyerConfirmation  true: changePlan answers with a page where the subscriber pays
 ```
 
 <ResponseField name="direction" type="'upgrade' | 'downgrade' | 'revert'">`upgrade` when the new plan costs more per cycle, `downgrade` when it costs the same or less, `revert` when the target is the current plan while a downgrade is pending.</ResponseField>
 <ResponseField name="currency" type="string" />
-<ResponseField name="dueTodayMinor" type="number">Integer minor units charged now. Always `0` for a downgrade.</ResponseField>
+<ResponseField name="dueTodayMinor" type="number">Integer minor units due now. Always `0` for a downgrade, and `0` during a free trial.</ResponseField>
 <ResponseField name="dueTodayVatMinor" type="number" />
 <ResponseField name="effectiveAt" type="string">ISO 8601. Upgrade: now. Downgrade: the current period end.</ResponseField>
 <ResponseField name="nextInvoiceMinor" type="number">The next regular cycle invoice on the new plan, integer minor units.</ResponseField>
 <ResponseField name="nextInvoiceVatMinor" type="number" />
 <ResponseField name="nextInvoiceAt" type="string">ISO 8601.</ResponseField>
-<ResponseField name="prorationDate" type="number">Unix seconds. Echo it in `changePlan` so the charge matches this quote.</ResponseField>
+<ResponseField name="prorationDate" type="number">Unix seconds. Echo it in `changePlan` so a charge on the saved card matches this quote.</ResponseField>
+<ResponseField name="requiresBuyerConfirmation" type="boolean">`true` when `changePlan` answers with a `paymentUrl` where the subscriber pays. `false` when the change applies at once.</ResponseField>
 
-## `subscriptions.changePlan(id, { targetLinkId, prorationDate })`
+## `subscriptions.changePlan(id, { targetLinkId, prorationDate, returnUrl })`
 
-Apply a quoted plan change. An **upgrade** charges the prorated difference on the saved card **now**; a **downgrade** charges nothing today and switches at the current period end. Idempotent on (subscription, target plan, `prorationDate`).
+Apply a quoted plan change. An **upgrade** is paid by the subscriber: the result has `applied: false` and a `paymentUrl`. Redirect the subscriber there; the plan changes when they pay. A **downgrade** charges nothing today and switches at the current period end. Idempotent on (subscription, target plan, `prorationDate`).
+
+`returnUrl` is optional: your own page (https). After paying, the subscriber gets a button back to it.
 
 ```typescript
 const result = await agentaos.subscriptions.changePlan(sub.id, {
   targetLinkId: PRO_PLUS_LINK_ID,
   prorationDate: quote.prorationDate,
+  returnUrl: 'https://yourapp.com/account',
 });
 
 switch (result.direction) {
   case 'upgrade':
-    console.log(result.status, result.unitAmountMinor); // charged now, e.g. 'active' 4900
+    if (!result.applied) {
+      console.log(result.paymentUrl, result.expiresAt); // send the subscriber here to pay
+    } else {
+      console.log(result.status, result.unitAmountMinor); // the saved card was charged
+    }
     break;
   case 'downgrade':
     console.log(result.effectiveAt, result.unitAmountMinor); // when the cheaper plan starts
@@ -204,7 +213,9 @@ switch (result.direction) {
 }
 ```
 
-Show the quote to the merchant (or the subscriber) before calling this: the upgrade charge is real money. The CLI does both steps in one command: `agenta subscriptions change-plan <id> --to <linkId>` (add `--dry-run` for the quote only).
+The link works for 7 days, and each call returns a fresh one. The amount is worked out again when the subscriber opens the page. Unlock the new plan on the `subscription.updated` webhook, which fires when the subscriber has paid.
+
+Some accounts may charge the saved card for upgrades. AgentaOS allows this per account. For them `changePlan` charges the prorated difference now and returns `applied: true`, so show the quote first. The CLI does both steps in one command: `agenta subscriptions change-plan <id> --to <linkId>` (add `--dry-run` for the quote only).
 
 **Canceling a scheduled downgrade.** Change the plan to the current plan again. The preview and the result come back with `direction: 'revert'`, nothing is charged, and `pendingPlanChange` is null afterwards. Targeting the plan that is already pending returns `400` ("already scheduled").
 

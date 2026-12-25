@@ -23,7 +23,7 @@ Each event type below lists every trigger in the platform. [Which action fires w
 | `subscription.created` | The subscription becomes `active` or `trialing` for the first time: the buyer pays the first period, or saves a card for a trial. | Store the subscription `id` with your user. |
 | `subscription.renewed` | A charge after the first one succeeds: a renewal, the first charge after a trial, or an upgrade's prorated charge. A renewal that a subscriber credit pays also fires it. | Extend access to `current_period_end`. |
 | `subscription.payment_failed` | The status becomes `past_due` or `unpaid`: a renewal charge fails, including the first charge after a trial. | Ask the subscriber to update their card. |
-| `subscription.updated` | A cancel is scheduled. A scheduled cancel is resumed. An upgrade is applied. A downgrade is scheduled. A scheduled downgrade is reverted. A scheduled downgrade takes over at the period end. | Store the payload as the subscription's latest state. |
+| `subscription.updated` | A cancel is scheduled. A scheduled cancel is resumed. An upgrade is paid and applied. A downgrade is scheduled. A scheduled downgrade is reverted. A scheduled downgrade takes over at the period end. | Store the payload as the subscription's latest state. |
 | `subscription.canceled` | The status becomes `canceled`: at the period end after a scheduled cancel, right away when AgentaOS refunds one of the subscription's sales, or when the card processor ends the subscription for another reason. | Remove access. |
 | `refund.created` | AgentaOS refunds one of your sales, after your refund request or on its own. The buyer gets the whole amount back. | Take back what the buyer got: access, a license key, a download. |
 | `dispute.created` | AgentaOS finds a new dispute on one of your sales. | Mark the order as disputed and [add a file on the sale](/mor/refunds-and-disputes#send-your-evidence); AgentaOS answers the buyer's bank. |
@@ -66,7 +66,7 @@ Events describe money and account state, not every API call. An action that chan
 | [Cancel a checkout](/api-reference/checkouts/cancel) | None, unless the buyer already paid: then `checkout.session.completed` | |
 | [Cancel a subscription](/api-reference/subscriptions/cancel) | `subscription.updated` | Right away, when the call schedules the cancel. A repeat call sends nothing. `subscription.canceled` follows when the period ends. |
 | [Resume a subscription](/api-reference/subscriptions/resume) | `subscription.updated` | Right away. |
-| [Change the plan](/api-reference/subscriptions/plan-change) | `subscription.updated` | Right away, for an upgrade, a scheduled downgrade, and the undo of a scheduled downgrade. |
+| [Change the plan](/api-reference/subscriptions/plan-change) | `subscription.updated` | For an upgrade, when the subscriber has paid it. For a scheduled downgrade and the undo of one, right away. |
 | [Preview a plan change](/api-reference/subscriptions/plan-change-preview) | None | The preview changes nothing. |
 | [Give a subscriber credit](/api-reference/subscriptions/credits-create) | None | A renewal that the credit pays sends the usual renewal events. |
 | [Create a discount code](/api-reference/discount-codes/create) | None | |

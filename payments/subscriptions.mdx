@@ -76,13 +76,17 @@ The `checkout.session.completed` webhook for a free trial has `amount` `"0"`, `t
 
 ## Upgrade and downgrade
 
-To move a subscriber to another plan, open the subscription and click **Change plan**. Pick the new plan. The dialog shows what the change costs before you confirm it.
+To move a subscriber to another plan, open the subscription and click **Change plan**. Pick the new plan. The dialog shows what the change costs. For an upgrade, click **Copy link** and send the link to your subscriber: they confirm the new price and pay. For a downgrade, click **Confirm change**.
 
 <Frame caption="An upgrade from Pro to Pro Plus during a trial.">
-  <img src="/images/subscriptions/change-plan-quote.png" alt="The Change plan dialog with Pro Plus at €49.00 a month selected. It shows Due today €0.00 (incl. VAT), then €60.76 a month starting Oct 12, 2026." />
+  <img src="/images/subscriptions/change-plan-quote.png" alt="The Change plan dialog with Pro Plus at €49.00 a month selected. It shows Due today €0.00 (incl. VAT), then €60.76 a month starting Dec 29, 2026, and a Copy link button." />
 </Frame>
 
-- **Upgrade** (the new plan costs more): the buyer pays the prorated difference today on their saved card, and the new plan applies at once. During a free trial nothing has been paid yet, so the amount due today is €0.00.
+- **Upgrade** (the new plan costs more): the subscriber opens the link, sees the amount due today and the new price, and pays with Apple Pay, Google Pay, Link or a card. The new plan applies as soon as they pay. Until then nothing is charged and the plan stays the same. The link works for 7 days. During a free trial the amount due today is €0.00, and the subscriber confirms the new price.
+<Frame caption="The page your subscriber opens from the link.">
+  <img src="/images/subscriptions/upgrade-page.png" alt="The upgrade page with the title Upgrade to Pro Plus. It shows the plan now, the new plan, To pay today €34.37 and the next payment, then Link, the card form and the button Pay €34.37 and upgrade." width="420" />
+</Frame>
+
 - **Downgrade** (the new plan costs the same or less): nothing is charged today. The buyer keeps the current plan until the current period ends, and then the new plan starts.
 
 A scheduled downgrade shows on the subscription as **Scheduled change** until it takes effect.
@@ -103,14 +107,14 @@ Click **Cancel subscription** on the subscription page and confirm. The subscrip
   <img src="/images/subscriptions/cancel-scheduled.png" alt="A subscription page with the status Cancels Oct 12, 2026. The side panel says Active until Oct 12, 2026, then cancels. No further charges, with a Resume subscription button." />
 </Frame>
 
-Until the period ends, **Resume subscription** undoes the cancellation. You cannot end a subscription before the end of its period. It ends at once only when AgentaOS refunds one of its sales, or when the subscriber ends it on their own page while a payment is failing. You can schedule a cancellation while a dispute on one of its charges is open; the cancellation and the dispute do not affect each other.
+Until the period ends, **Resume subscription** undoes a cancellation you made. When the subscriber canceled, only they can undo it, with the link in their receipt email. You cannot end a subscription before the end of its period. It ends at once only when AgentaOS refunds one of its sales, or when the subscriber ends it on their own page while a payment is failing. You can schedule a cancellation while a dispute on one of its charges is open; the cancellation and the dispute do not affect each other.
 
 ## What the subscriber can do
 
 Each subscriber gets a link to their own page for the subscription. It needs no account and no sign-in. On that page the subscriber can:
 
 - cancel. The subscription runs to the end of the period they paid for. While a payment is failing, it ends that day instead.
-- undo a cancellation, until the period ends.
+- undo a cancellation, until the period ends. This works with the link from our emails.
 - change the card for the next payments.
 - pay a failed renewal with a new card.
 
@@ -123,7 +127,7 @@ curl -X POST https://api.agentaos.ai/api/v1/gateway/subscriptions/<subscriptionI
   -H "x-api-key: sk_live_..."
 ```
 
-The response has `url`, the page to send the subscriber to, and `expiresAt`, when the link stops working. A subscription that never started has no page.
+The response has `url`, the page to send the subscriber to, and `expiresAt`, when the link stops working. A link made this way does everything above except undo a cancellation. A subscription that never started has no page.
 
 ## Credits
 
@@ -211,7 +215,9 @@ The same actions are in the SDK (`@agentaos/pay`) and the CLI (`agenta`). The SD
     const change = await agentaos.subscriptions.changePlan(subscriptionId, {
       targetLinkId: proPlusLinkId,
       prorationDate: quote.prorationDate,
+      returnUrl: 'https://yourapp.com/account',
     });
+    // An upgrade: send the subscriber to change.paymentUrl to pay
 
     // Cancel at the end of the period
     const cancel = await agentaos.subscriptions.cancel(subscriptionId);
@@ -227,7 +233,7 @@ The same actions are in the SDK (`@agentaos/pay`) and the CLI (`agenta`). The SD
   </Tab>
 </Tabs>
 
-The quote has `direction` (`upgrade`, `downgrade`, or `revert`), `dueTodayMinor`, `nextInvoiceMinor`, and `nextInvoiceAt`. Amounts that end in `Minor` are in minor units: `4900` is €49.00. Show the quote to the person who approves the change before you apply it, because an upgrade charges the card. Credits need an owner or admin who is signed in, through `agenta login` or the dashboard session: an API key is refused. Every field is in the reference: [SDK subscriptions](/sdk/pay-subscriptions) and [CLI subscriptions](/cli/subscriptions).
+The quote has `direction` (`upgrade`, `downgrade`, or `revert`), `dueTodayMinor`, `nextInvoiceMinor`, and `nextInvoiceAt`. Amounts that end in `Minor` are in minor units: `4900` is €49.00. An upgrade answers with `applied: false` and a `paymentUrl`: redirect the subscriber there, and wait for the `subscription.updated` webhook before you unlock the new plan. Credits need an owner or admin who is signed in, through `agenta login` or the dashboard session: an API key is refused. Every field is in the reference: [SDK subscriptions](/sdk/pay-subscriptions) and [CLI subscriptions](/cli/subscriptions).
 
 ## Next steps
 

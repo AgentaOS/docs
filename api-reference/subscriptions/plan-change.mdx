@@ -4,13 +4,19 @@ openapi: "POST /gateway/subscriptions/{id}/plan-change"
 ---
 
 <Warning>
-An **upgrade** charges the prorated difference on the subscriber's saved card **now**. Always show the [preview](/api-reference/subscriptions/plan-change-preview) first and echo its `prorationDate`; that is what makes the charge equal the quote. A **downgrade** charges nothing today and switches at the current period end.
+An **upgrade** is paid by the subscriber. The response has `applied: false` and a `paymentUrl`: redirect the subscriber to that page, or send them the link. Nothing is charged and the plan stays the same until they pay. Unlock the new plan on the `subscription.updated` webhook, not on this response.
 </Warning>
+
+A **downgrade** charges nothing today and switches at the current period end.
+
+<Note>
+Some accounts may charge the saved card for upgrades. AgentaOS allows this per account. For them the prorated difference is charged **now** and the response has `applied: true`. `requiresBuyerConfirmation` in the [preview](/api-reference/subscriptions/plan-change-preview) says which one applies. Echo the preview's `prorationDate`, so that the charge equals the quote.
+</Note>
 
 <Note>
 Idempotent on (subscription, target plan, `prorationDate`): retrying the same request does not charge twice. Same plan, a subscription that is not `active` or `trialing`, a different currency, or a different billing interval return `400`.
 </Note>
 
 <Note>
-**Webhook:** `subscription.updated` fires right away. An upgrade's prorated charge also sends `checkout.session.completed` and `subscription.renewed` on AgentaOS's next check. A downgrade sends a second `subscription.updated` when the new plan takes over at the period end. See [Which action fires which event](/webhooks/events#which-action-fires-which-event).
+**Webhook:** `subscription.updated` fires when the change is made: for an upgrade, when the subscriber has paid; for a downgrade, right away. An upgrade's prorated charge also sends `checkout.session.completed` and `subscription.renewed` on AgentaOS's next check. A downgrade sends a second `subscription.updated` when the new plan takes over at the period end. See [Which action fires which event](/webhooks/events#which-action-fires-which-event).
 </Note>
