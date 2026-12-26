@@ -95,6 +95,10 @@ A headless agent or a CI job runs the server on its own machine instead, with an
 
 A test key (`sk_test_`) sees test data only, so the agent cannot move real money.
 
+## Ask for Dispute Shield too
+
+When your agent adds a checkout to your app, ask it to set up [Dispute Shield](/guides/dispute-shield) with it. The agent then adds the calls that record what each buyer uses, and AgentaOS sends that record to the buyer's bank if they dispute a payment. [Build with AI agents](/agents/overview) has the prompts to copy.
+
 ## Tool answers
 
 Every tool answers twice: a plain sentence written for you, and the same result as JSON for code. The sentence is the one the CLI prints. The JSON is what the CLI prints with `--json`.

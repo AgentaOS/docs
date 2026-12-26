@@ -24,6 +24,7 @@ Send `checkoutId` or `subscriptionId`, exactly one of the two.
 <ParamField body="subscriptionId" type="string">The subscription: `id` of its `subscription.created` event.</ParamField>
 <ParamField body="event" type="ShieldEvent" required>One of `access.granted`, `content.opened`, `file.downloaded`, `buyer.signed_in`, `feature.used`, `license.activated`, `work.delivered`, `work.accepted`, `meeting.held`.</ParamField>
 <ParamField body="item" type="string">What it was about, on one line of up to 80 characters: a lesson, a file, a feature. An "@" is refused.</ParamField>
+<ParamField body="ip" type="string">The buyer's own public IP address at that moment, when your server knows it. Leave it out when you do not: an address of your own server is refused.</ParamField>
 
 Returns `{ recorded: true }`, also when the same event with the same `item` is already on record for the day.
 

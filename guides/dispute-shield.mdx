@@ -9,12 +9,13 @@ When a buyer disputes a payment (a chargeback), their bank asks two things: did 
 
 Some disputes are **friendly fraud**: the buyer got the product, and asks their bank for the money back anyway. A record of what they got and used is your answer to that.
 
-There are three ways to shield a sale. Use the ones that fit what you sell.
+There are four ways to shield a sale. Use the ones that fit what you sell.
 
 | Way | Good for | What you do |
 |---|---|---|
 | [Files in your AgentaOS store](/guides/set-up-your-store) | Downloads | Nothing. We record each delivery and each download. |
 | [A file on the sale](#protect-one-sale) | Services, and any single sale | Add a file on the sale's page. |
+| [One line on your pages](#one-line-on-your-pages) | A site with pages only buyers see | Paste one line. It records what buyers open and download. |
 | [One call from your app](#report-use-from-your-app) | Courses, memberships, and software | Add the call once. It records every buyer. |
 
 The buyer's bank decides, so Dispute Shield does not promise a win. What a lost dispute costs is in [Refunds and disputes](/mor/refunds-and-disputes#disputes-and-chargebacks).
@@ -57,6 +58,37 @@ The panel names what you sold. If it is wrong, click **Change** and pick **Digit
 - You can remove a file until our answer is with the bank.
 
 For a service, add the finished work on the day you deliver it. Nothing else can record it, and it is ready if the buyer ever goes to their bank.
+
+## One line on your pages
+
+This is the fastest way: no server code. Paste the line on the page a buyer lands on after paying, and on the pages only buyers can open.
+
+```html
+<script src="https://app.agentaos.ai/v1/agentaos.js" data-shield></script>
+```
+
+It is the same script as the [embedded checkout](/payments/embedded-checkout). If the script is already on the page, add `data-shield` to that tag.
+
+What it records, by itself:
+
+- **Each page a buyer opens**, with the page's title: "Opened: Lesson 1".
+- **Each file a buyer downloads**, with the file's name: "Downloaded: Brand kit".
+
+It knows the buyer from the purchase: the page after payment carries the checkout's ID, and an embedded checkout hands it over when the buyer pays. The thank-you page itself is not counted, because landing there is not use.
+
+To record something else from the page, such as a button the buyer used, call it yourself:
+
+```javascript
+AgentaOS.shield.capture({ event: 'feature.used', item: 'Image export' });
+```
+
+Keep these in mind:
+
+- **Only on buyer pages.** A visit to a public page is not use, so do not put the line on your whole site.
+- **It needs a page after payment or an embedded checkout.** If you send access by email, use [the call from your app](#report-use-from-your-app).
+- **It follows the newest purchase in that browser.** With several products on one site, use the call from your app.
+- **Some browsers block it.** Ad blockers stop it for some buyers. For sign-ins and paid features, add the call from your app too.
+- **Name it in your cookie notice.** The script keeps one token in the buyer's browser, so that later visits count for the same purchase.
 
 ## Report use from your app
 

@@ -134,7 +134,15 @@ The subscriber sees both plans, the amount due today and the next payment, and p
 
 A buyer who paid on your page can later tell their bank that they never got the product, or never used it. Dispute Shield keeps a record of what they did with it. If they dispute the payment, AgentaOS sends that record to their bank with the answer.
 
-Set it up when you add the checkout, not after the first dispute. The embedded checkout gives you the ID that the record hangs on:
+Set it up when you add the checkout, not after the first dispute. With the script tag it is one word: add `data-shield`, and keep the same line on the pages only buyers can open.
+
+```html
+<script src="https://app.agentaos.ai/v1/agentaos.js" data-shield></script>
+```
+
+From then on the script records each page a buyer opens and each file they download, by itself. It takes the purchase from the checkout the buyer just paid. [One line on your pages](/guides/dispute-shield#one-line-on-your-pages) has what it records and its limits.
+
+With npm or React, or for sign-ins and paid features, report from your server:
 
 <Steps>
   <Step title="Keep the sessionId">
@@ -151,7 +159,7 @@ Set it up when you add the checkout, not after the first dispute. The embedded c
   </Step>
 </Steps>
 
-The call runs on your server, with your secret key. Never put it in the page. If an AI assistant builds your app, ask it: "Add the embedded checkout and set up Dispute Shield."
+That call runs on your server, with your secret key. Never put the key in the page. If an AI assistant builds your app, ask it: "Add the embedded checkout and set up Dispute Shield."
 
 [Dispute Shield](/guides/dispute-shield) lists the nine events and shows how to check the record on a sale.
 

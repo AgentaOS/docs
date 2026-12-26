@@ -7668,12 +7668,17 @@
               "work.accepted",
               "meeting.held"
             ],
-            "description": "What happened. Every name except `access.granted` shows that the buyer got the product or used it."
+            "description": "What happened. Send the names that fit what you sell, each at the moment it happens. `access.granted`: you unlocked the purchase for the buyer. `content.opened`: the buyer opened a lesson, a page or a video. `file.downloaded`: the buyer downloaded a file. `buyer.signed_in`: the buyer signed in to the paid app. `feature.used`: the buyer used a paid feature, or called the paid API. `license.activated`: the buyer activated a license key. `work.delivered`: you handed work over to the buyer. `work.accepted`: the buyer approved the work. `meeting.held`: a call or a session with the buyer took place. Every name except `access.granted` shows that the buyer got the product or used it."
           },
           "item": {
             "type": "string",
             "maxLength": 80,
             "description": "What it was about, on one line: a lesson, a file, a feature. An \"@\" is refused, so that no email address is stored by mistake."
+          },
+          "ip": {
+            "type": "string",
+            "description": "The buyer's own public IP address at that moment, when your server knows it. Leave it out when you do not. An address of your own server, or a private one, is refused.",
+            "example": "203.0.113.7"
           }
         }
       }
