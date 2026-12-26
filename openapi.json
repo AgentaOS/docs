@@ -1262,7 +1262,7 @@
         ],
         "operationId": "changeSubscriptionPlan",
         "summary": "Change the plan",
-        "description": "Apply a plan change quoted by the preview. Echo the preview's `prorationDate` so the amount charged matches the quote. An upgrade is paid by the subscriber: the response has `applied: false` and a `paymentUrl`. Send the subscriber to that page. They see the amount due today and the new price, and pay with Apple Pay, Google Pay, Link or a card. The plan changes when the payment goes through, and `subscription.updated` fires. Until then nothing is charged and the plan stays as it is. The amount is worked out again when the subscriber opens the page, so it can differ from the quote. If AgentaOS allowed your account to charge the saved card for upgrades, the prorated difference is charged now and the response has `applied: true`. The preview's `requiresBuyerConfirmation` says which of the two applies. A downgrade is scheduled for the current period end (`effectiveAt`) and charges nothing today. Idempotent on (subscription, target plan, prorationDate): the same request never charges twice. Same plan, a non-active subscription, a different currency, or a different billing interval return `400`.",
+        "description": "Move a subscription to another plan. An upgrade is paid by the subscriber: the response has `applied: false` and a `paymentUrl`. Send the subscriber to that page, or open it inside your own site with `AgentaOS.checkout.open({ link: paymentUrl })`. They see the amount due today and the new price, and pay with Apple Pay, Google Pay, Link or a card. The plan changes when the payment goes through, and `subscription.updated` fires. Until then nothing is charged and the plan stays as it is. The amount is worked out again when the subscriber opens the page, so it can differ from the quote. If AgentaOS allowed your account to charge the saved card for upgrades, the prorated difference is charged now and the response has `applied: true`. For these accounts, quote the change first and echo the preview's `prorationDate`, so that the amount charged matches the quote. The preview's `requiresBuyerConfirmation` says which of the two applies. A downgrade is scheduled for the current period end (`effectiveAt`) and charges nothing today. Idempotent on (subscription, target plan, prorationDate): the same request never charges twice. Same plan, a non-active subscription, a different currency, or a different billing interval return `400`.",
         "parameters": [
           {
             "name": "id",
@@ -5654,7 +5654,7 @@
           "prorationDate": {
             "type": "integer",
             "minimum": 1,
-            "description": "From the preview response."
+            "description": "From the preview response. Leave it out to price the change at the moment of this call."
           },
           "returnUrl": {
             "type": "string",
@@ -5664,8 +5664,7 @@
           }
         },
         "required": [
-          "targetLinkId",
-          "prorationDate"
+          "targetLinkId"
         ]
       },
       "UpgradeAwaitingPayment": {

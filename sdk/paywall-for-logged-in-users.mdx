@@ -284,7 +284,7 @@ export async function cancel(_req: Request, res: Response): Promise<void> {
   <img src="/images/paywall/demo-cancelled.png" alt="The Notes demo for Grace after Cancel plan: Pro Plus, active, Pro ends on Oct 29, 2026. You keep it until then. Manage plan: Cancellation scheduled." />
 </Frame>
 
-**Upgrade to Pro Plus** quotes the change with `previewPlanChange` and shows the amounts. **Confirm upgrade** calls `changePlan`, which answers with a `paymentUrl`. The demo redirects the user to that page. They pay there, and a button brings them back to the app.
+**Upgrade to Pro Plus** quotes the change with `previewPlanChange` and shows the amounts. **Confirm upgrade** calls `changePlan`, which answers with a `paymentUrl`. The demo redirects the user to that page. They pay there, and a button brings them back to the app. To keep them on your page, open the `paymentUrl` in the [embedded checkout](/payments/embedded-checkout#upgrades).
 
 ```typescript src/plan.ts
 	const quote = await agentaos.subscriptions.previewPlanChange(
