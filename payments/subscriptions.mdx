@@ -51,7 +51,7 @@ A subscription moves through these statuses. The dashboard shows the status on e
 | `incomplete` | The buyer started the checkout but did not finish paying or saving a card. |
 | `trialing` | The buyer started a free trial. Their card is saved and nothing is charged. |
 | `active` | The first payment went through. The card is charged again at the start of each cycle. |
-| `past_due` | A renewal charge failed and the charge is retried. |
+| `past_due` | A renewal charge failed and the charge is retried, or the full price after a trial waits for the buyer to confirm it. |
 | `canceled` | The subscription ended. There are no more charges. |
 
 The dashboard shows the next charge date under **Renews**. Each paid cycle produces an invoice. The [SDK reference](/sdk/pay-subscriptions#statuses) lists every status, including the rare ones.
@@ -70,7 +70,7 @@ When the buyer clicks **Start 14-day free trial**, their card is saved and the s
 
 To charge for the trial instead of giving it free, type an amount in **Trial price**. That amount covers the whole trial, and the buyer pays it at checkout.
 
-The buyer's bank can ask them to confirm the full price when the trial starts. The full price is then charged by itself when the trial ends. If the bank did not confirm it, the buyer gets an email with a link when the trial ends, and pays the full price on our page. The subscription is `past_due` until they pay. You have nothing to set up for this.
+The buyer's bank can ask them to confirm the full price when the trial starts. The full price is then charged by itself when the trial ends. If the bank was asked and did not confirm it, the buyer gets an email with a link when the trial ends, and pays the full price on our page. The subscription is `past_due` until they pay. A card whose bank has no such check is charged by itself. You have nothing to set up for this.
 
 <Note>
 The `checkout.session.completed` webhook for a free trial has `amount` `"0"`, `trial: true`, and `trial_end`. Treat it as "trial started", not as money received. See [Webhook events](/webhooks/events).

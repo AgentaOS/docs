@@ -115,7 +115,7 @@ async function findSubscription(subscriptionId: string): Promise<Subscription | 
 | `incomplete_expired` | First payment never completed within the window; subscription never activated. |
 | `trialing` | In a trial period, no charge yet. |
 | `active` | Billing normally. |
-| `past_due` | A renewal charge failed; the card processor is retrying. |
+| `past_due` | A renewal charge failed and the card processor is retrying, or the full price after a trial waits for the buyer to confirm it. |
 | `canceled` | Ended, no further charges. |
 | `unpaid` | Renewal retries exhausted without a successful charge. |
 | `paused` | Billing paused (e.g. a trial-without-payment-method configuration ending). |
