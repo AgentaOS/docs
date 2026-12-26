@@ -94,7 +94,7 @@ Keep these in mind:
 
 This part is for developers. If an AI assistant builds your app, connect it to AgentaOS and ask: "Set up Dispute Shield in my app." See [Build with AI agents](/agents/overview).
 
-Call [`shield.capture`](/sdk/pay-shield) on your server at the moment the buyer does something with their purchase:
+Call [`shield.capture`](/sdk/pay-shield) on your server at the moment the buyer does something with their purchase. The call needs `@agentaos/pay` 2.7.0 or later:
 
 ```typescript
 await agentaos.shield
