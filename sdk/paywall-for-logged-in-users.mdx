@@ -313,6 +313,7 @@ The quote's `direction` is `upgrade`, `downgrade`, or `revert`. An upgrade appli
 - **Webhook**: register `https://yourapp.com/webhooks` in the dashboard and set its signing secret in `AGENTAOS_WEBHOOK_SECRET`.
 - **Live key**: use your live key (`sk_live_...`) on the live server. Keep it out of the browser and out of git.
 - **Test and live**: every event carries `livemode`. Ignore events with `livemode: false` on the live server.
+- **Dispute Shield**: report each sign-in or use with [`shield.capture`](/sdk/pay-shield) and the stored subscription ID. If a subscriber disputes a charge, AgentaOS sends that record to their bank. See [Dispute Shield](/guides/dispute-shield).
 - **Address**: set `APP_URL` to your public `https` address, and remove `TLS_CERT` and `TLS_KEY` when a proxy handles TLS in front of the app.
 
 To keep the user on your site, you can embed the checkout instead of redirecting: create the checkout on your server as above and pass its `sessionId` to the [embedded checkout](/payments/embedded-checkout).

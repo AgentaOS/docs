@@ -165,11 +165,19 @@ A buyer can type a discount code at checkout. On a subscription, the discount ap
 
 - An email for every paid cycle, "Your paid invoice from" your business name, with the invoice attached and a link to the receipt PDF. AgentaOS issues it as the merchant of record, and the subscription page lists each paid cycle under **Billing history**. See [Invoices](/payments/invoices) and [Receipts](/payments/receipts).
 - An email when a free trial starts.
+- A reminder in the week before the first charge after a trial, for trials longer than 7 days.
+- A reminder in the 10 days before a renewal, for plans billed every six months or less often.
 - An email when a renewal payment fails, with a link to pay with a new card.
 - An email when a cancellation is booked, with the date the subscription ends.
 - An email when the subscription ends before that date, for example after a refund.
 
 You get an email when a subscriber cancels on their own page.
+
+## Shield your subscriptions from disputes
+
+A subscriber can dispute a charge and say that they never used your product. With [Dispute Shield](/guides/dispute-shield) your app reports what each subscriber does: a sign-in, a feature used, a file downloaded. If they dispute a payment, AgentaOS sends that record to their bank with the answer, together with the payment, the receipt, and the terms they agreed to.
+
+Add it when you build the paywall: one call to [`shield.capture`](/sdk/pay-shield) with the subscription's ID. If an AI assistant builds your app, ask it: "Set up Dispute Shield for my subscriptions."
 
 ## From code
 

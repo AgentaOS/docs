@@ -140,6 +140,15 @@ When the buyer already has an account in your app, create the checkout from your
 - [Paywall for logged-in users](/sdk/paywall-for-logged-in-users): the complete integration, as a runnable demo app with the user's invoices and plan management.
 - [Subscriptions](/payments/subscriptions#from-code): creating plans, listing subscriptions, plan changes, and canceling from code.
 
+## Shield the subscription from disputes
+
+A subscriber can dispute a charge and say that they never used your product. Dispute Shield keeps a record of what they did with it. If they dispute a payment, AgentaOS sends that record to their bank with the answer.
+
+Your app reports it with one call each time the subscriber signs in or uses a feature. If an AI assistant builds your app, ask it: "Set up Dispute Shield for my subscriptions."
+
+- [Dispute Shield](/guides/dispute-shield): what to report, and how to check the record on a sale.
+- [Shield in the SDK](/sdk/pay-shield): the call, with the subscription's ID.
+
 ## Next steps
 
 <Columns cols={2}>
