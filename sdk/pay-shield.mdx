@@ -18,7 +18,7 @@ await agentaos.shield
   .catch(console.error); // a failed report must not stop your page
 ```
 
-Send `checkoutId` or `subscriptionId`, exactly one of the two. The call needs `@agentaos/pay` 2.7.0 or later.
+Send `checkoutId` or `subscriptionId`, exactly one of the two. The call needs `@agentaos/pay` 2.8.0 or later.
 
 <ParamField body="checkoutId" type="string">The checkout the buyer paid: `sessionId` of its `checkout.session.completed` event.</ParamField>
 <ParamField body="subscriptionId" type="string">The subscription: `id` of its `subscription.created` event.</ParamField>
