@@ -145,6 +145,7 @@ app.post('/webhooks', express.raw({ type: 'application/json' }), (req, res) => {
     const { amount, currency } = event.data; // amount is a string
     console.log(`Paid ${amount} ${currency}`);
     // Fulfill the order: grant access, send an email, update your database.
+    // Then report it to Dispute Shield: https://docs.agentaos.ai/guides/dispute-shield
     // `payer` and `txHash` are also on event.data, but only set on
     // stablecoin checkouts; they are null for card payments.
   }

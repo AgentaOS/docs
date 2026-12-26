@@ -42,11 +42,15 @@ You cannot ask for a refund on a sale that is already refunded or in dispute. A 
 
 ### Refunds AgentaOS makes without a request
 
-AgentaOS can refund a sale you did not ask about, for example after a fraud warning on the card, or when a buyer never got the product. You get an email with the subject "We refunded a €12.40 sale", with the amount of the sale and the reason. The refund costs you the same as one you ask for: see [Refunds and your balance](#refunds-and-your-balance).
+AgentaOS can refund a sale you did not ask about, for example after a fraud warning on the card, or when a buyer never got the product. You get an email with the subject "We refunded a €12.40 sale", with the amount of the sale and the reason. The email and the [`refund.created`](/webhooks/events) event can follow a few minutes after the buyer got the money. The refund costs you the same as one you ask for: see [Refunds and your balance](#refunds-and-your-balance).
 
 ### Refunds are always in full
 
 A refund returns the whole amount the buyer paid, VAT included. You cannot refund part of a sale.
+
+### A refund ends the subscription
+
+When the refunded sale is a subscription payment, AgentaOS also ends that subscription at once. The buyer got their money back, so they are not charged again. This is the same for a refund you asked for and for one AgentaOS made.
 
 ### Your own purchases are not refunded
 

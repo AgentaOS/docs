@@ -87,6 +87,10 @@ app.listen(3000);
 ```
 </CodeGroup>
 
+<Tip>
+**Record what you unlock.** Where your handler gives the buyer access, report it with [`shield.capture`](/sdk/pay-shield), and report what the buyer uses afterwards. That record is your answer if the buyer disputes the payment. See [Dispute Shield](/guides/dispute-shield).
+</Tip>
+
 `webhooks.verify()` does four things, in order. It parses the `t=...,v1=...` header, and rejects a timestamp older than 5 minutes or in the future (replay protection). It recomputes the HMAC-SHA256 digest and compares it in constant time. Then it parses and returns a typed `WebhookEvent`. Any failure throws `WebhookVerificationError` instead of returning a falsy value, so your code cannot skip the check by accident.
 
 ### Manual verification (no SDK)

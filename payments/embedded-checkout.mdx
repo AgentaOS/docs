@@ -130,6 +130,31 @@ The subscriber sees both plans, the amount due today and the next payment, and p
 
 `not_loaded` means the checkout did not answer within 10 seconds. On a slow connection the checkout can still load after that, and its events then arrive as usual, so keep the frame on screen. If it never loads, check that the page's site is on the business's approved sites.
 
+## Shield the sale from disputes
+
+A buyer who paid on your page can later tell their bank that they never got the product, or never used it. Dispute Shield keeps a record of what they did with it. If they dispute the payment, AgentaOS sends that record to their bank with the answer.
+
+Set it up when you add the checkout, not after the first dispute. The embedded checkout gives you the ID that the record hangs on:
+
+<Steps>
+  <Step title="Keep the sessionId">
+    `checkout.completed` carries `sessionId`. When your [webhook](/payments/webhooks) confirms the payment, store that ID with your user. For a subscription, store the `id` of the `subscription.created` event too.
+  </Step>
+  <Step title="Report what the buyer uses">
+    On your server, call [`shield.capture`](/sdk/pay-shield) each time the buyer opens, downloads or uses what they bought:
+
+    ```typescript
+    await agentaos.shield
+      .capture({ checkoutId: user.checkoutId, event: 'content.opened', item: 'Lesson 1' })
+      .catch(console.error); // a failed report must not stop your page
+    ```
+  </Step>
+</Steps>
+
+The call runs on your server, with your secret key. Never put it in the page. If an AI assistant builds your app, ask it: "Add the embedded checkout and set up Dispute Shield."
+
+[Dispute Shield](/guides/dispute-shield) lists the nine events and shows how to check the record on a sale.
+
 ## Payment methods in a frame
 
 Cards with 3D Secure work everywhere. On EUR sales the checkout also offers bank transfer. Apple Pay and Google Pay appear on devices that support them.
@@ -142,5 +167,8 @@ Cards with 3D Secure work everywhere. On EUR sales the checkout also offers bank
   </Card>
   <Card title="Webhooks" icon="webhook" href="/payments/webhooks">
     Unlock access when the payment is confirmed.
+  </Card>
+  <Card title="Dispute Shield" icon="shield-check" href="/guides/dispute-shield">
+    Record what buyers use, so a dispute has an answer.
   </Card>
 </Columns>
