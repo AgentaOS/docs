@@ -13,7 +13,7 @@ Before your first payout, you need three things:
 - The identity check, done once by an owner or admin in live mode. A new business does it on **Go live**, once we approved its product. A business that was approved without one starts it from **Home** or **Balances** when it has money to pay out. See [The identity check](/mor/verification#the-identity-check).
 
 <Frame caption="Balances → Overview for a EUR balance: each row, and the Total they add up to.">
-  <img src="/images/product/balances.png" alt="The Overview tab on the Balances page, with the EUR balance split into Available now, On the way with its date, and Reserve with the date it frees up, above the Total" />
+  <img src="/images/product/balances.png" alt="The Overview tab on the Balances page, with the EUR balance split into Available now, On the way, and Reserve, above the Total" />
 </Frame>
 
 ## Your balance
@@ -22,13 +22,14 @@ In the dashboard, open **Balances**. The **Overview** tab shows your **Balance**
 
 | Row | What it holds |
 |---|---|
-| **Available now** | Cleared money. The next payout sends it. |
-| **On the way** | Sales that are still clearing, with the date each amount becomes available. |
-| **Reserve** | The share of each sale held back to cover refunds and disputes. The note reads, for example, "10% reserve for refunds and disputes. Released from" a date. How much is held and for how long depends on your [payout level](/mor/payment-health#your-payout-level). |
+| **Available now** | Cleared money. The next payout sends it. Refunds and disputes come off this row, so it can go below zero. |
+| **On the way** | Sales that are still clearing. Click the row to see the day each amount becomes available. |
+| **Reserve** | The share of each sale held back to cover refunds and disputes. Click the row to see the share and the day each amount is released. How much is held and for how long depends on your [payout level](/mor/payment-health#your-payout-level). |
 | **To your bank** | A payout in progress. It leaves your balance when it lands. |
-| **In dispute** | Money from a sale that a buyer disputes, held until the dispute ends. The note reads "We dispute these for you." |
 
-A new sale clears for 14 days before it moves from **On the way** to **Available now**.
+A new sale clears for 14 days before it moves from **On the way** to **Available now**. When **Available now** is below zero, the money that clears next covers it first.
+
+Money from a sale in dispute is with the buyer's bank, so it is in none of the rows. It comes back when the dispute is won. See [Disputes and chargebacks](/mor/refunds-and-disputes#disputes-and-chargebacks).
 
 ## Where payouts go
 
@@ -87,7 +88,7 @@ Give both documents to your accountant. See [Payout statements and self-billed i
     Yes, per currency. For example, EUR can pay out to your bank and USD to a wallet. See [Stablecoin payouts](/payouts/stablecoin-payouts).
   </Accordion>
   <Accordion title="Does a dispute change my payout?">
-    Yes. The money from a disputed sale moves to **In dispute** and is not paid out until the dispute ends.
+    Yes. The money from a disputed sale leaves your balance until the dispute ends, and the dispute fee comes off **Available now**. See [Your balance](#your-balance).
   </Accordion>
 </AccordionGroup>
 

@@ -85,6 +85,8 @@ By the end of this page you have an Express endpoint that verifies AgentaOS's si
     }
     ```
 
+    Store `sessionId` with your user here too. [Dispute Shield](/guides/dispute-shield) needs it: where you give the buyer access, and each time they use what they bought, you report it with [`shield.capture`](/sdk/pay-shield). That record is your answer if they dispute the payment.
+
     `metadata` holds what you set on `checkouts.create`, so `metadata.customerId` is your own user id. `verify()` camelCases every key, including the keys inside `metadata`: use camelCase keys in metadata, because a key like `user_id` comes back as `userId`. The event's `customerId` field is different: it is AgentaOS's own id for the buyer, not yours. A subscription renewal fires this event without your `metadata`. See [Event order for subscriptions](/webhooks/events#event-order-for-subscriptions) and [Sell a subscription](/guides/sell-a-subscription).
 
     `event.data.amount` is a string, such as `"49.99"`. See the [money model](/api-reference/introduction#money-model).

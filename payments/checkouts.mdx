@@ -176,6 +176,15 @@ The full parameter and response reference is in [Checkouts (SDK)](/sdk/pay-check
 
 A plain `amount` is in currency units (`49.99` means €49.99), and a field whose name ends in `Minor` is an integer in minor units. The full rules are in the [money model](/api-reference/introduction#money-model).
 
+## Shield the sale from disputes
+
+A buyer can dispute a charge and say that they never got the product or never used it. Dispute Shield keeps a record of what they did with it. If they dispute the payment, AgentaOS sends that record to their bank with the answer.
+
+Your app reports it with one call each time the buyer uses what they bought, with the checkout's `sessionId`. If an AI assistant builds your app, ask it: "Set up Dispute Shield for my checkouts."
+
+- [Dispute Shield](/guides/dispute-shield): what to report, and how to check the record on a sale.
+- [Shield in the SDK](/sdk/pay-shield): the call, with the checkout's ID.
+
 ## Next steps
 
 <Columns cols={2}>

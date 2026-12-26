@@ -50,6 +50,10 @@
       "description": "The unified activity feed: every inbound payment and outbound send, across every rail, in one list."
     },
     {
+      "name": "Dispute Shield",
+      "description": "Shield your sales from friendly fraud and other disputes: report what a buyer did with a purchase. If they dispute the payment, we send this record to their bank with the answer."
+    },
+    {
       "name": "Discount Codes",
       "description": "Codes a buyer types at checkout on a subscription plan. The code string is yours, so two merchants can both run SAVE20. A code may also carry no discount at all, so you can see who a referral brought in without giving money away. Terms are fixed once created: to change them, archive the code and create another."
     },
@@ -744,7 +748,65 @@
             }
           },
           {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "description": "Where a checkout stands now. `open` can still be paid, `ended` ran out of time or was cancelled. `unfinished` lists the buyers who pressed Pay and never paid, without those whose bank transfer is on its way. Leaves out the checkouts behind subscription renewals, which no buyer opened. Use it instead of `status`, which keeps saying `open` after the time is up.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "open",
+                "completed",
+                "ended",
+                "unfinished"
+              ]
+            }
+          },
+          {
             "$ref": "#/components/parameters/NetworksFilter"
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Part of the buyer's email.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "Opened on or after this day. ISO 8601.",
+            "schema": {
+              "type": "string",
+              "example": "2026-12-01"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "Opened on or before this instant. ISO 8601. A day alone means its first moment, so add a time to include the whole day.",
+            "schema": {
+              "type": "string",
+              "example": "2026-12-31T23:59:59"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "description": "The order. `-created` (the default) puts the newest first.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "created",
+                "-created"
+              ]
+            }
           }
         ],
         "responses": {
@@ -754,6 +816,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CheckoutListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A filter is not valid: `state`, `status`, `from`, `to` or `sort`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -774,7 +846,7 @@
         ],
         "operationId": "getCheckout",
         "summary": "Retrieve a checkout",
-        "description": "Adds a computed `amount` (the effective price: `amount_override`, else the linked payment link's amount) and `charged` (what this checkout actually took, off the transaction it booked — a different figure whenever an intro price or a discount is involved), plus the link's own `link_amount`/`link_currency`/`link_description`, and the checkout's `transactions` and `invoices` arrays.",
+        "description": "Adds a computed `amount` (the effective price: `amount_override`, else the linked payment link's amount) and `charged` (what this checkout actually took, off the transaction it booked — a different figure whenever an intro price or a discount is involved), plus the link's own `link_name`/`link_amount`/`link_currency`/`link_description`, and the checkout's `transactions` and `invoices` arrays.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SessionId"
@@ -890,6 +962,92 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Only these statuses. Repeat the parameter for more than one. A list of only `active` and `trialing` comes in the order of the next charge; every other list is newest first.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "incomplete",
+                  "incomplete_expired",
+                  "trialing",
+                  "active",
+                  "past_due",
+                  "canceled",
+                  "unpaid",
+                  "paused"
+                ]
+              }
+            }
+          },
+          {
+            "name": "customerId",
+            "in": "query",
+            "required": false,
+            "description": "Only the subscriptions of this customer.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Part of the subscriber's name or email.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "linkId",
+            "in": "query",
+            "required": false,
+            "description": "Only subscriptions to this product.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "Created on or after this day. ISO 8601.",
+            "schema": {
+              "type": "string",
+              "example": "2026-12-01"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "Created on or before this instant. ISO 8601. A day alone means its first moment, so add a time to include the whole day.",
+            "schema": {
+              "type": "string",
+              "example": "2026-12-31T23:59:59"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "description": "The order. `created` puts the oldest first, `-created` the newest. A subscription that will end has no next charge, so `next_charge` puts it last both ways.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "created",
+                "-created",
+                "next_charge",
+                "-next_charge"
+              ]
+            }
           }
         ],
         "responses": {
@@ -903,8 +1061,54 @@
               }
             }
           },
+          "400": {
+            "description": "A filter is not valid: `status`, `customerId`, `linkId`, `from`, `to` or `sort`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/gateway/subscriptions/{id}": {
+      "get": {
+        "tags": [
+          "Subscriptions"
+        ],
+        "operationId": "getSubscription",
+        "summary": "Get one subscription",
+        "description": "The same object as one item in the list.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SubscriptionId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The subscription.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Subscription"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
@@ -980,7 +1184,7 @@
         ],
         "operationId": "previewSubscriptionPlanChange",
         "summary": "Preview a plan change",
-        "description": "Quote moving a subscription to another plan. Read-only: nothing is charged or scheduled. The target must be a different subscription product in the same currency and billing interval, and the subscription must be `active` or `trialing`. An upgrade (higher price) is charged now, prorated; a downgrade switches at the current period end with nothing due today. Pass the returned `prorationDate` to the apply call so the charge matches this quote.",
+        "description": "Quote moving a subscription to another plan. Read-only: nothing is charged or scheduled. The target must be a different subscription product in the same currency and billing interval, and the subscription must be `active` or `trialing`. For an upgrade (higher price) the prorated difference is due today; a downgrade switches at the current period end with nothing due today. `requiresBuyerConfirmation` says how an upgrade is paid: `true` means the subscriber pays it on their own page, `false` means the saved card is charged. Pass the returned `prorationDate` to the apply call so the charge matches this quote.",
         "parameters": [
           {
             "name": "id",
@@ -1020,7 +1224,8 @@
                   "nextInvoiceMinor": 4900,
                   "nextInvoiceVatMinor": 1176,
                   "nextInvoiceAt": "2026-10-03T10:45:13.000Z",
-                  "prorationDate": 1788434542
+                  "prorationDate": 1788434542,
+                  "requiresBuyerConfirmation": true
                 }
               }
             }
@@ -1057,7 +1262,7 @@
         ],
         "operationId": "changeSubscriptionPlan",
         "summary": "Change the plan",
-        "description": "Apply a plan change quoted by the preview. Echo the preview's `prorationDate` so the amount charged matches the quote. An upgrade charges the prorated difference on the saved card now and the response carries the new per-cycle amount; a downgrade is scheduled for the current period end (`effectiveAt`) and charges nothing today. Idempotent on (subscription, target plan, prorationDate). Same plan, a non-active subscription, a different currency, or a different billing interval return `400`.",
+        "description": "Move a subscription to another plan. An upgrade is paid by the subscriber: the response has `applied: false` and a `paymentUrl`. Send the subscriber to that page, or open it inside your own site with `AgentaOS.checkout.open({ link: paymentUrl })`. They see the amount due today and the new price, and pay with Apple Pay, Google Pay, Link or a card. The plan changes when the payment goes through, and `subscription.updated` fires. Until then nothing is charged and the plan stays as it is. The amount is worked out again when the subscriber opens the page, so it can differ from the quote. If AgentaOS allowed your account to charge the saved card for upgrades, the prorated difference is charged now and the response has `applied: true`. For these accounts, quote the change first and echo the preview's `prorationDate`, so that the amount charged matches the quote. The preview's `requiresBuyerConfirmation` says which of the two applies. A downgrade is scheduled for the current period end (`effectiveAt`) and charges nothing today. Idempotent on (subscription, target plan, prorationDate): the same request never charges twice. Same plan, a non-active subscription, a different currency, or a different billing interval return `400`.",
         "parameters": [
           {
             "name": "id",
@@ -1079,21 +1284,34 @@
               },
               "example": {
                 "targetLinkId": "c9e44cf2-b3c3-465c-8ab8-de0706be4974",
-                "prorationDate": 1788434542
+                "prorationDate": 1788434542,
+                "returnUrl": "https://yourapp.com/account"
               }
             }
           }
         },
         "responses": {
           "201": {
-            "description": "The applied change. Shape depends on `direction`.",
+            "description": "The change, or the page where the subscriber pays for it. Shape depends on `direction` and `applied`.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PlanChangeResponse"
                 },
                 "examples": {
+                  "upgradeAwaitingPayment": {
+                    "summary": "Upgrade: the subscriber pays it on their own page",
+                    "value": {
+                      "direction": "upgrade",
+                      "applied": false,
+                      "paymentUrl": "https://app.agentaos.ai/manage/upgrade#u1.Zm9yLWV4YW1wbGUtb25seQ.bm90LWEtcmVhbC1zaWduYXR1cmU",
+                      "expiresAt": "2026-09-10T10:31:25.000Z",
+                      "unitAmountMinor": 4900,
+                      "currency": "eur"
+                    }
+                  },
                   "upgrade": {
+                    "summary": "Upgrade: the saved card was charged",
                     "value": {
                       "direction": "upgrade",
                       "applied": true,
@@ -1103,6 +1321,7 @@
                     }
                   },
                   "downgrade": {
+                    "summary": "Downgrade: starts at the period end",
                     "value": {
                       "direction": "downgrade",
                       "applied": true,
@@ -1116,7 +1335,7 @@
             }
           },
           "400": {
-            "description": "Refused. Besides a missing or wrong field: the subscriber has credit left or an unpaid balance (a plan change is available after their next invoice), the same change is already scheduled, or the subscription is not `active` or `trialing`. The message says which.",
+            "description": "Refused. Besides a missing or wrong field: the subscriber has credit left or an unpaid balance (a plan change is available after their next invoice), the same change is already scheduled, the subscription is not `active` or `trialing`, or, for an upgrade the subscriber pays, the subscription is set to end or the target product is not on sale. The message says which.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1204,10 +1423,43 @@
             "$ref": "#/components/parameters/InvoiceStatus"
           },
           {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Part of the invoice number, or of the buyer's name or email.",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
             "$ref": "#/components/parameters/FiatCurrency"
           },
           {
             "$ref": "#/components/parameters/NetworksFilter"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "description": "The order. `-issued` (the default) puts the newest first.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "issued",
+                "-issued"
+              ]
+            }
+          },
+          {
+            "name": "customerId",
+            "in": "query",
+            "required": false,
+            "description": "Only the invoices of this customer.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         ],
         "responses": {
@@ -1305,10 +1557,43 @@
             "$ref": "#/components/parameters/InvoiceStatus"
           },
           {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Part of the invoice number, or of the buyer's name or email.",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
             "$ref": "#/components/parameters/FiatCurrency"
           },
           {
             "$ref": "#/components/parameters/NetworksFilter"
+          },
+          {
+            "name": "customerId",
+            "in": "query",
+            "required": false,
+            "description": "Only the invoices of this customer.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "description": "The order. `-issued` (the default) puts the newest first.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "issued",
+                "-issued"
+              ]
+            }
           }
         ],
         "responses": {
@@ -1619,6 +1904,75 @@
         }
       }
     },
+    "/gateway/shield": {
+      "post": {
+        "tags": [
+          "Dispute Shield"
+        ],
+        "operationId": "reportShieldEvent",
+        "summary": "Report what a buyer did",
+        "description": "Records what a buyer did with their purchase: they opened a lesson, used your app, or approved your work. If the buyer disputes the payment, AgentaOS sends this record to their bank with the answer. Send it from your server, at the moment it happens: the time of the record is the time the call reaches us, and you cannot set it. Name the purchase with `checkoutId` or `subscriptionId`, exactly one of the two. The same event with the same `item` is kept once a day (UTC), and a purchase takes at most 20 records a day; a call above that still answers `200`. Works in test and live; the key you sign with decides the mode. Returns `400` when a field is wrong, with the list of names when `event` is not one of them; `404` (`Purchase not found.`) when the purchase is not yours in this mode; and `409` (`This purchase is not paid yet.`) before the payment.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShieldEventRequest"
+              },
+              "example": {
+                "checkoutId": "mZrESFyR7RC9RPsJfZCVkg",
+                "event": "content.opened",
+                "item": "Lesson 1"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The event is recorded, or it was already there.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "recorded"
+                  ],
+                  "properties": {
+                    "recorded": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  }
+                },
+                "example": {
+                  "recorded": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/NotYourBusiness"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
     "/gateway/all-transactions": {
       "get": {
         "tags": [
@@ -1640,6 +1994,16 @@
                 "outbound"
               ],
               "default": "all"
+            }
+          },
+          {
+            "name": "linkId",
+            "in": "query",
+            "required": false,
+            "description": "Only the sales of this product.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           },
           {
@@ -1678,7 +2042,7 @@
             }
           },
           "400": {
-            "description": "A filter is not valid: `from`, `to`, `status`, `fiatCurrency` or `direction`.",
+            "description": "A filter is not valid: `from`, `to`, `status`, `fiatCurrency`, `linkId` or `direction`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2483,7 +2847,7 @@
         ],
         "operationId": "resumeSubscription",
         "summary": "Resume a subscription scheduled to cancel",
-        "description": "Undoes a scheduled cancel-at-period-end before the current period elapses. Only valid on a live subscription that is currently scheduled to cancel; returns `400` if it was never scheduled to cancel or has already gone terminal.",
+        "description": "Undoes a scheduled cancel-at-period-end before the current period elapses. Only valid on a live subscription that is currently scheduled to cancel; returns `400` if it was never scheduled to cancel or has already gone terminal. A cancel the subscriber made can only be undone by the subscriber, through the link in the emails we send them: this call then returns `409` and changes nothing.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SubscriptionId"
@@ -2517,6 +2881,21 @@
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
+          "409": {
+            "description": "The subscriber cancelled this subscription themselves, so only they can turn it back on.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "statusCode": 409,
+                  "message": "Your customer cancelled this subscription, so only they can turn it back on. The link is in their receipt email.",
+                  "timestamp": "2026-08-06T12:00:00.000Z"
+                }
+              }
+            }
+          },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
           }
@@ -2530,7 +2909,7 @@
         ],
         "operationId": "createSubscriptionPortalSession",
         "summary": "Create a manage link for a subscriber",
-        "description": "Returns a signed link to the hosted page where the subscriber sees their plan, next payment and card, cancels, and undoes their own cancel. Hand the `url` to the signed-in subscriber, for example behind a \"Manage subscription\" button; whoever holds it manages this one subscription until `expiresAt`, 30 days from now. Each call returns a fresh link and earlier links keep working until they expire. The same link is in every subscription email we send the subscriber. Returns `400` if the subscription never started.",
+        "description": "Returns a signed link to the hosted page where the subscriber sees their plan, next payment and card, changes the card, and cancels. Hand the `url` to the signed-in subscriber, for example behind a \"Manage subscription\" button; whoever holds it manages this one subscription until `expiresAt`, 30 days from now. Each call returns a fresh link and earlier links keep working until they expire. A link from this call never undoes a cancel the subscriber made: that takes the link in the emails we send them. Returns `400` if the subscription never started.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SubscriptionId"
@@ -4728,6 +5107,12 @@
                 ],
                 "description": "Computed effective price: amount_override, else the linked payment link's amount."
               },
+              "link_name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "link_amount": {
                 "type": [
                   "number",
@@ -4869,6 +5254,7 @@
             },
             "required": [
               "amount",
+              "link_name",
               "link_amount",
               "link_currency",
               "link_description",
@@ -4886,6 +5272,10 @@
             "type": "string",
             "format": "uuid",
             "description": "Use this as the :id path parameter to cancel."
+          },
+          "customerId": {
+            "type": "string",
+            "format": "uuid"
           },
           "customerEmail": {
             "type": [
@@ -5007,6 +5397,11 @@
             "format": "date-time",
             "description": "When cancellation was requested; null if not canceled."
           },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the buyer subscribed."
+          },
           "effectiveCancelDate": {
             "type": [
               "string",
@@ -5019,6 +5414,14 @@
             "type": "string",
             "format": "uuid",
             "description": "Same UUID as checkouts.create({ linkId }) / product page Copy link ID."
+          },
+          "paidLaterAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Only on a checkout that was never finished (`incomplete`, `incomplete_expired`): when the same buyer paid on a later one. null otherwise."
           },
           "discount": {
             "type": [
@@ -5061,7 +5464,10 @@
           "canceledAt",
           "effectiveCancelDate",
           "linkId",
-          "discount"
+          "discount",
+          "customerId",
+          "createdAt",
+          "paidLaterAt"
         ]
       },
       "SubscriptionListResponse": {
@@ -5194,7 +5600,7 @@
           },
           "dueTodayMinor": {
             "type": "integer",
-            "description": "Charged now. Always 0 for a downgrade."
+            "description": "Due now. Always 0 for a downgrade, and 0 during a free trial."
           },
           "dueTodayVatMinor": {
             "type": "integer"
@@ -5217,7 +5623,11 @@
           },
           "prorationDate": {
             "type": "integer",
-            "description": "Unix seconds. Echo it in the apply request so the charge matches this quote."
+            "description": "Unix seconds. Echo it in the apply request so a charge on the saved card matches this quote."
+          },
+          "requiresBuyerConfirmation": {
+            "type": "boolean",
+            "description": "`true` when applying this change answers with a `paymentUrl` where the subscriber pays. `false` when it applies at once: a downgrade, a revert, or an upgrade on an account that may charge the saved card."
           }
         },
         "required": [
@@ -5229,7 +5639,8 @@
           "nextInvoiceMinor",
           "nextInvoiceVatMinor",
           "nextInvoiceAt",
-          "prorationDate"
+          "prorationDate",
+          "requiresBuyerConfirmation"
         ]
       },
       "PlanChangeRequest": {
@@ -5243,19 +5654,71 @@
           "prorationDate": {
             "type": "integer",
             "minimum": 1,
-            "description": "From the preview response."
+            "description": "From the preview response. Leave it out to price the change at the moment of this call."
+          },
+          "returnUrl": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048,
+            "description": "Your page (https). After paying for an upgrade the subscriber gets a button back to it. Not used when the change applies at once."
           }
         },
         "required": [
-          "targetLinkId",
-          "prorationDate"
+          "targetLinkId"
+        ]
+      },
+      "UpgradeAwaitingPayment": {
+        "type": "object",
+        "title": "Upgrade, the subscriber pays",
+        "description": "Nothing is charged and the plan stays as it is until the subscriber pays on `paymentUrl`.",
+        "properties": {
+          "direction": {
+            "type": "string",
+            "enum": [
+              "upgrade"
+            ]
+          },
+          "applied": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "paymentUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "The subscriber's page for this upgrade. Redirect the signed-in subscriber there or send them the link. Whoever opens it can only pay for this one upgrade. Each call returns a fresh link; earlier ones work until they expire."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the link stops working, 7 days from now."
+          },
+          "unitAmountMinor": {
+            "type": "integer",
+            "description": "Per-cycle amount once the upgrade is paid."
+          },
+          "currency": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "direction",
+          "applied",
+          "paymentUrl",
+          "expiresAt",
+          "unitAmountMinor",
+          "currency"
         ]
       },
       "PlanChangeResponse": {
         "oneOf": [
           {
+            "$ref": "#/components/schemas/UpgradeAwaitingPayment"
+          },
+          {
             "type": "object",
-            "title": "Upgrade applied",
+            "title": "Upgrade applied, saved card charged",
             "properties": {
               "direction": {
                 "type": "string",
@@ -6197,6 +6660,27 @@
             "format": "uuid",
             "description": "The matching invoice, joined for convenience. null for outbound rows. Only on `GET /gateway/all-transactions`: the sale rows inside a product or checkout detail leave it out."
           },
+          "saleKind": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "new_customer",
+              "renewal",
+              "plan_change",
+              "returning_customer",
+              null
+            ],
+            "description": "Who paid. `new_customer` is this customer's first sale with you. `renewal` is a later charge of a subscription. null when the buyer is not a customer on file, and on money that went out. On `GET /gateway/all-transactions` and on the sale rows of a checkout."
+          },
+          "customerName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The buyer's name in your customer record. null when they gave none, when the buyer is not a customer on file, and on money that left. On `GET /gateway/all-transactions` and on the sale rows of a checkout."
+          },
           "payment_link_id": {
             "type": [
               "string",
@@ -6214,7 +6698,8 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "description": "What was bought: the line on the sale's invoice, else the text of the payment itself."
           },
           "created_at": {
             "type": "string",
@@ -6648,7 +7133,7 @@
               },
               "timesRedeemed": {
                 "type": "integer",
-                "description": "How many subscribers redeemed this code."
+                "description": "How many buyers used this code, on plans and one-time products together."
               },
               "maxRedemptions": {
                 "type": [
@@ -6893,7 +7378,7 @@
           "amountOffMinor": {
             "type": "integer",
             "minimum": 1,
-            "description": "Integer minor units. The currency is the one the products in `productIds` share (they must all use one), or your settlement currency when the code works on every product. It comes off the total the buyer pays, VAT included."
+            "description": "Integer minor units. The currency is the one the products in `productIds` share (they must all use one), or, when the code works on every product, the one currency you sell in (your settlement currency if you sell in none or in more than one). The code works only on a price in that currency. It comes off the total the buyer pays, VAT included."
           },
           "maxRedemptions": {
             "type": "integer",
@@ -7150,6 +7635,50 @@
             "items": {
               "$ref": "#/components/schemas/Payout"
             }
+          }
+        }
+      },
+      "ShieldEventRequest": {
+        "type": "object",
+        "required": [
+          "event"
+        ],
+        "description": "What the buyer did, and with which purchase. Send `checkoutId` or `subscriptionId`, exactly one of the two.",
+        "properties": {
+          "checkoutId": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "The checkout the buyer paid: `data.session_id` of its `checkout.session.completed` event."
+          },
+          "subscriptionId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The subscription: `data.id` of its `subscription.created` event."
+          },
+          "event": {
+            "type": "string",
+            "enum": [
+              "access.granted",
+              "content.opened",
+              "file.downloaded",
+              "buyer.signed_in",
+              "feature.used",
+              "license.activated",
+              "work.delivered",
+              "work.accepted",
+              "meeting.held"
+            ],
+            "description": "What happened. Send the names that fit what you sell, each at the moment it happens. `access.granted`: you unlocked the purchase for the buyer. `content.opened`: the buyer opened a lesson, a page or a video. `file.downloaded`: the buyer downloaded a file. `buyer.signed_in`: the buyer signed in to the paid app. `feature.used`: the buyer used a paid feature, or called the paid API. `license.activated`: the buyer activated a license key. `work.delivered`: you handed work over to the buyer. `work.accepted`: the buyer approved the work. `meeting.held`: a call or a session with the buyer took place. Every name except `access.granted` shows that the buyer got the product or used it."
+          },
+          "item": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "What it was about, on one line: a lesson, a file, a feature. An \"@\" is refused, so that no email address is stored by mistake."
+          },
+          "ip": {
+            "type": "string",
+            "description": "The buyer's own public IP address at that moment, when your server knows it. Leave it out when you do not. An address of your own server, or a private one, is refused.",
+            "example": "203.0.113.7"
           }
         }
       }

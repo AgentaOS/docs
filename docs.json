@@ -127,6 +127,7 @@
               "guides/sell-a-subscription",
               "guides/go-live",
               "guides/set-up-your-store",
+              "guides/dispute-shield",
               "guides/migrate-from-lemon-squeezy",
               "guides/build-a-platform",
               "guides/ai-agent"
@@ -148,6 +149,7 @@
               "sdk/pay-subscriptions",
               "sdk/pay-invoices",
               "sdk/pay-customers",
+              "sdk/pay-shield",
               "sdk/pay-businesses",
               "sdk/pay-webhooks",
               "sdk/pay-errors",
@@ -259,6 +261,13 @@
                 "pages": [
                   "api-reference/transactions/list",
                   "api-reference/transactions/refund-request"
+                ]
+              },
+              {
+                "group": "Dispute Shield",
+                "expanded": false,
+                "pages": [
+                  "api-reference/shield/report"
                 ]
               },
               {

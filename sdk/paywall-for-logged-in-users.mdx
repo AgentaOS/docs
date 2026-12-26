@@ -284,7 +284,7 @@ export async function cancel(_req: Request, res: Response): Promise<void> {
   <img src="/images/paywall/demo-cancelled.png" alt="The Notes demo for Grace after Cancel plan: Pro Plus, active, Pro ends on Oct 29, 2026. You keep it until then. Manage plan: Cancellation scheduled." />
 </Frame>
 
-**Upgrade to Pro Plus** quotes the change with `previewPlanChange` and shows the amounts. **Confirm upgrade** applies it with the quote's `prorationDate`, so the charge equals the quote.
+**Upgrade to Pro Plus** quotes the change with `previewPlanChange` and shows the amounts. **Confirm upgrade** calls `changePlan`, which answers with a `paymentUrl`. The demo redirects the user to that page. They pay there, and a button brings them back to the app. To keep them on your page, open the `paymentUrl` in the [embedded checkout](/payments/embedded-checkout#upgrades).
 
 ```typescript src/plan.ts
 	const quote = await agentaos.subscriptions.previewPlanChange(
@@ -295,14 +295,16 @@ export async function cancel(_req: Request, res: Response): Promise<void> {
 ```
 
 ```typescript src/plan.ts
-	await agentaos.subscriptions.changePlan(subscriptionOf(res), {
+	const change = await agentaos.subscriptions.changePlan(subscriptionOf(res), {
 		targetLinkId: config.proPlusLinkId,
-		// The quote's prorationDate makes the charge equal the amount the user saw.
+		// The quote's prorationDate makes a charge on the saved card equal the amount the user saw.
 		prorationDate: Number(req.body.prorationDate),
+		returnUrl: `${config.appUrl}/`,
 	});
+	res.redirect(303, change.applied ? '/' : change.paymentUrl);
 ```
 
-The quote's `direction` is `upgrade`, `downgrade`, or `revert`. An upgrade charges the prorated difference now and applies at once. A downgrade charges nothing and starts at the end of the period. A revert cancels a pending downgrade. During a free trial, the upgrade quote is €0.00 due today. See [Upgrade and downgrade](/payments/subscriptions#upgrade-and-downgrade).
+The quote's `direction` is `upgrade`, `downgrade`, or `revert`. An upgrade applies when the user has paid the prorated difference. A downgrade charges nothing and starts at the end of the period. A revert cancels a pending downgrade. During a free trial, the upgrade quote is €0.00 due today. See [Upgrade and downgrade](/payments/subscriptions#upgrade-and-downgrade).
 
 ## Take it to production
 
@@ -311,6 +313,7 @@ The quote's `direction` is `upgrade`, `downgrade`, or `revert`. An upgrade charg
 - **Webhook**: register `https://yourapp.com/webhooks` in the dashboard and set its signing secret in `AGENTAOS_WEBHOOK_SECRET`.
 - **Live key**: use your live key (`sk_live_...`) on the live server. Keep it out of the browser and out of git.
 - **Test and live**: every event carries `livemode`. Ignore events with `livemode: false` on the live server.
+- **Dispute Shield**: report each sign-in or use with [`shield.capture`](/sdk/pay-shield) and the stored subscription ID. If a subscriber disputes a charge, AgentaOS sends that record to their bank. See [Dispute Shield](/guides/dispute-shield).
 - **Address**: set `APP_URL` to your public `https` address, and remove `TLS_CERT` and `TLS_KEY` when a proxy handles TLS in front of the app.
 
 To keep the user on your site, you can embed the checkout instead of redirecting: create the checkout on your server as above and pass its `sessionId` to the [embedded checkout](/payments/embedded-checkout).

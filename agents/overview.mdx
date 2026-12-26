@@ -15,6 +15,26 @@ Give your AI agent the AgentaOS skill file, and the agent does the integration f
 
 It reads [`SKILL.md`](https://agentaos.ai/SKILL.md) (the exact commands, flags, and response shapes), installs the `agenta` CLI, signs you in, creates a product in test mode, and returns the product's buyer link. You approve the browser sign-in once; everything after that is non-interactive.
 
+## Ask for subscriptions with Dispute Shield
+
+When your product has paid users, ask for the whole integration in one go. The agent adds the checkout, the webhook that unlocks access, and the calls that record what each subscriber uses. That record is what AgentaOS sends to a buyer's bank if they dispute a payment.
+
+```text
+Read https://agentaos.ai/SKILL.md and add AgentaOS subscriptions to my app:
+the checkout for a signed-in user, the webhook that unlocks access,
+and Dispute Shield as in https://docs.agentaos.ai/guides/dispute-shield,
+so that what each subscriber uses is on record.
+```
+
+For a checkout on your own page, ask for the same three parts:
+
+```text
+Read https://agentaos.ai/SKILL.md and put the AgentaOS checkout on my own page
+as in https://docs.agentaos.ai/payments/embedded-checkout: the embedded checkout,
+the webhook that unlocks access, and Dispute Shield as in
+https://docs.agentaos.ai/guides/dispute-shield, so that what each buyer uses is on record.
+```
+
 ## Connect the MCP server
 
 In Claude Code, Cursor, ChatGPT or Claude.ai, connect the AgentaOS MCP server instead. You approve it once in the browser and paste no key. Your agent can then create products and checkouts, submit your verification, and manage subscriptions, discount codes, customers and invoices. [MCP server](/mcp/setup) has the setup for each client and the full list of tools.

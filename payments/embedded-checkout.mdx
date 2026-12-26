@@ -66,10 +66,30 @@ const { open } = useAgentaOSCheckout();
 <button onClick={() => open({ link: STARTER_LINK })}>Buy</button>
 ```
 
+## Upgrades
+
+The same call opens the page where a subscriber pays for a more expensive plan. Your server changes the plan and gets a `paymentUrl`. Your page opens it, inline or as an overlay:
+
+<CodeGroup>
+```typescript Server
+const change = await agentaos.subscriptions.changePlan(subscriptionId, {
+  targetLinkId: PRO_PLUS_LINK_ID,
+  returnUrl: 'https://yourapp.com/account',
+});
+// change.applied is false for an upgrade: send change.paymentUrl to your page
+```
+
+```js Browser
+AgentaOS.checkout.open({ link: paymentUrl });
+```
+</CodeGroup>
+
+The subscriber sees both plans, the amount due today and the next payment, and pays there. The page then goes to your `returnUrl`. The approved sites are the same as for the checkout. See [`subscriptions.changePlan`](/sdk/pay-subscriptions).
+
 ## Options
 
 <ParamField body="link" type="string">
-  The product's buyer link.
+  The product's buyer link, or the `paymentUrl` of an [upgrade](#upgrades).
 </ParamField>
 <ParamField body="session" type="string">
   Instead of `link`: the `sessionId` of a checkout your server created with [`checkouts.create`](/sdk/pay-checkouts). Use it for logged-in users, with your own `metadata`. Create the checkout when the buyer clicks Buy, not on every page view: checkout creation is [rate-limited](/api-reference/introduction#rate-limits) to 60 per minute from your server's IP address, shared by all your buyers.
@@ -84,7 +104,7 @@ const { open } = useAgentaOSCheckout();
   Prefill the buyer's country, ISO code. Sent to the checkout directly, never in a URL.
 </ParamField>
 <ParamField body="successUrl" type="string | false">
-  Where the whole page goes after payment, with `sessionId` added (https only). Defaults to the checkout's success URL: the one given to `checkouts.create`, else the product's. `false` keeps the page where it is.
+  Where the whole page goes after payment, with `sessionId` added (https only). Defaults to the checkout's success URL: the one given to `checkouts.create`, else the product's. For an upgrade it is the plan change's `returnUrl`, with nothing added. `false` keeps the page where it is.
 </ParamField>
 <ParamField body="onEvent" type="(event) => void">
   Receives the [events](#events) below.
@@ -98,16 +118,50 @@ const { open } = useAgentaOSCheckout();
 |---|---|
 | `checkout.loaded` | `{ product: { name, type, billingInterval, billingIntervalCount, trialDays }, currency, testMode }` |
 | `checkout.completed` | `{ sessionId, kind: 'payment' \| 'trial' \| 'bank_transfer', email, amountMinor, currency, successUrl }` |
+| `upgrade.completed` | `{ subscriptionId, successUrl }`: the subscriber has paid for an [upgrade](#upgrades) and the new plan is on |
 | `checkout.closed` | `{}`: the overlay closed, by the buyer, by `close()`, or because the React component that opened it unmounted |
 | `checkout.error` | `{ code: 'not_loaded' \| 'not_found' \| 'unavailable', message }` |
 
 `amountMinor` is what was charged today in minor units (0 for a free trial), or what the buyer was asked to send for a bank transfer. A bank transfer never moves the page: the buyer needs the bank details on screen.
 
 <Warning>
-**An event is never proof of payment.** Unlock access from the [webhook](/payments/webhooks) or `checkouts.retrieve(sessionId)`, and handle `checkout.completed` once per `sessionId`: a reload of a finished checkout sends it again.
+**An event is never proof of payment.** Unlock access from the [webhook](/payments/webhooks) or `checkouts.retrieve(sessionId)`, and handle `checkout.completed` once per `sessionId`: a reload of a finished checkout sends it again. For an upgrade, unlock the new plan from the `subscription.updated` webhook.
 </Warning>
 
 `not_loaded` means the checkout did not answer within 10 seconds. On a slow connection the checkout can still load after that, and its events then arrive as usual, so keep the frame on screen. If it never loads, check that the page's site is on the business's approved sites.
+
+## Shield the sale from disputes
+
+A buyer who paid on your page can later tell their bank that they never got the product, or never used it. Dispute Shield keeps a record of what they did with it. If they dispute the payment, AgentaOS sends that record to their bank with the answer.
+
+Set it up when you add the checkout, not after the first dispute. With the script tag it is one word: add `data-shield`, and keep the same line on the pages only buyers can open.
+
+```html
+<script src="https://app.agentaos.ai/v1/agentaos.js" data-shield></script>
+```
+
+From then on the script records each page a buyer opens and each file they download, by itself. It takes the purchase from the checkout the buyer just paid. [One line on your pages](/guides/dispute-shield#one-line-on-your-pages) has what it records and its limits.
+
+With npm or React, or for sign-ins and paid features, report from your server:
+
+<Steps>
+  <Step title="Keep the sessionId">
+    `checkout.completed` carries `sessionId`. When your [webhook](/payments/webhooks) confirms the payment, store that ID with your user. For a subscription, store the `id` of the `subscription.created` event too.
+  </Step>
+  <Step title="Report what the buyer uses">
+    On your server, call [`shield.capture`](/sdk/pay-shield) each time the buyer opens, downloads or uses what they bought:
+
+    ```typescript
+    await agentaos.shield
+      .capture({ checkoutId: user.checkoutId, event: 'content.opened', item: 'Lesson 1' })
+      .catch(console.error); // a failed report must not stop your page
+    ```
+  </Step>
+</Steps>
+
+That call runs on your server, with your secret key. Never put the key in the page. If an AI assistant builds your app, ask it: "Add the embedded checkout and set up Dispute Shield."
+
+[Dispute Shield](/guides/dispute-shield) lists the nine events and shows how to check the record on a sale.
 
 ## Payment methods in a frame
 
@@ -121,5 +175,8 @@ Cards with 3D Secure work everywhere. On EUR sales the checkout also offers bank
   </Card>
   <Card title="Webhooks" icon="webhook" href="/payments/webhooks">
     Unlock access when the payment is confirmed.
+  </Card>
+  <Card title="Dispute Shield" icon="shield-check" href="/guides/dispute-shield">
+    Record what buyers use, so a dispute has an answer.
   </Card>
 </Columns>

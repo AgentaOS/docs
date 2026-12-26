@@ -102,12 +102,12 @@ A plan change needs a second plan in the same currency and with the same billing
   <Step title="Pick the new plan">
     Pick **Pro Plus** from the list. The dialog shows what is due today and the price from the next renewal.
   </Step>
-  <Step title="Confirm">
-    Click **Confirm change**. An upgrade applies at once, so the subscription now shows Pro Plus.
+  <Step title="Send the link">
+    Click **Copy link** and send the link to your subscriber. They see the new price, pay the amount due today, and the subscription shows Pro Plus. The link works for 7 days.
   </Step>
 </Steps>
 
-A move to a cheaper plan waits for the end of the period. The dialog says "No charge today" and the date the change takes effect.
+A move to a cheaper plan waits for the end of the period. The dialog says "No charge today" and the date the change takes effect. Click **Confirm change**: a downgrade needs no payment, so there is no link.
 
 <Frame caption="A downgrade back to Pro: nothing is charged today.">
   <img src="/images/subscriptions/change-plan-downgrade.png" alt="The Change plan dialog with Pro at €29.00 a month selected. It says No charge today, and Takes effect Oct 12, 2026, then €35.96 a month." />
@@ -130,7 +130,7 @@ After you confirm a downgrade, the subscription shows **Scheduled change** with 
   <img src="/images/subscriptions/cancel-dialog.png" alt="The Cancel subscription? dialog. It says the subscription stays active until the end of the current period, Oct 12, 2026, the customer keeps what they have paid for, and there is no refund." />
 </Frame>
 
-The status changes to **Cancels** followed by the end date. The subscriber keeps access until then, and nothing more is charged. To keep them after all, click **Resume subscription** before that date.
+The status changes to **Cancels** followed by the end date. The subscriber keeps access until then, and nothing more is charged. To keep them after all, click **Resume subscription** before that date. When the subscriber canceled, only they can undo it, with the link in their receipt email.
 
 ## From code: subscribe a signed-in user
 
@@ -139,6 +139,15 @@ When the buyer already has an account in your app, create the checkout from your
 - [Subscriptions in the SDK](/sdk/pay-subscriptions): the checkout call for a signed-in user, and how to match renewals to your user.
 - [Paywall for logged-in users](/sdk/paywall-for-logged-in-users): the complete integration, as a runnable demo app with the user's invoices and plan management.
 - [Subscriptions](/payments/subscriptions#from-code): creating plans, listing subscriptions, plan changes, and canceling from code.
+
+## Shield the subscription from disputes
+
+A subscriber can dispute a charge and say that they never used your product. Dispute Shield keeps a record of what they did with it. If they dispute a payment, AgentaOS sends that record to their bank with the answer.
+
+Your app reports it with one call each time the subscriber signs in or uses a feature. If an AI assistant builds your app, ask it: "Set up Dispute Shield for my subscriptions."
+
+- [Dispute Shield](/guides/dispute-shield): what to report, and how to check the record on a sale.
+- [Shield in the SDK](/sdk/pay-shield): the call, with the subscription's ID.
 
 ## Next steps
 
