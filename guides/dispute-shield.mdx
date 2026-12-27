@@ -1,9 +1,25 @@
 ---
 title: "Dispute Shield"
-description: "Shield your sales from friendly fraud, chargebacks, and other disputes: show what you delivered, report what buyers use, and we answer the bank for you."
+description: "Protect your sales from fraudulent buyers who pay, use your product, then dispute the payment. Install Dispute Shield and we answer their bank for you."
 keywords: ["chargeback", "friendly fraud", "dispute evidence"]
 icon: "shield-check"
 ---
+
+Some buyers pay, use your product, then dispute the payment to get the money back. Dispute Shield protects your sales from them. It notes what each buyer opens and uses, and when a buyer disputes a payment, AgentaOS sends that proof to their bank for you.
+
+## Install it
+
+1. **Add this snippet to your website or app.** Put it on the pages where buyers pay or subscribe, and on the pages only buyers can open.
+
+   ```html
+   <script src="https://app.agentaos.ai/v1/agentaos.js" data-shield></script>
+   ```
+
+2. **Using a server or webhooks?** Use the server SDK and report what buyers do from your own code. See [Report use from your app](#report-use-from-your-app).
+
+You find the snippet in the dashboard under **Settings**, **Developers**. Installing Dispute Shield also raises your chance of approval in the [product review](/mor/product-review).
+
+## How it works
 
 When a buyer disputes a payment (a chargeback), their bank asks two things: did they get the product, and did they use it? AgentaOS answers the bank for you. We send the payment, the receipt, and the terms the buyer agreed to. Only you can show the rest.
 
