@@ -11,22 +11,25 @@ icon: "shield-check"
 ```typescript
 await agentaos.shield
   .capture({
-    checkoutId: 'mZrESFyR7RC9RPsJfZCVkg',
+    purchaseId: 'mZrESFyR7RC9RPsJfZCVkg',
     event: 'content.opened',
     item: 'Lesson 1',
+    properties: { course: 'Brand basics', lesson_number: 1 },
   })
   .catch(console.error); // a failed report must not stop your page
 ```
 
-Send `checkoutId` or `subscriptionId`, exactly one of the two. The call needs `@agentaos/pay` 2.8.0 or later.
+Name the purchase once, with `purchaseId`. `purchaseId` and `properties` need `@agentaos/pay` 2.9.0 or later. On 2.8.0, send `checkoutId` or `subscriptionId`, exactly one of the two.
 
-<ParamField body="checkoutId" type="string">The checkout the buyer paid: `sessionId` of its `checkout.session.completed` event.</ParamField>
-<ParamField body="subscriptionId" type="string">The subscription: `id` of its `subscription.created` event.</ParamField>
+<ParamField body="purchaseId" type="string">The purchase: `sessionId` of the `checkout.session.completed` event of the checkout the buyer paid, or `id` of the `subscription.created` event of the subscription.</ParamField>
 <ParamField body="event" type="ShieldEvent" required>One of `access.granted`, `content.opened`, `file.downloaded`, `buyer.signed_in`, `feature.used`, `license.activated`, `work.delivered`, `work.accepted`, `meeting.held`.</ParamField>
 <ParamField body="item" type="string">What it was about, on one line of up to 80 characters: a lesson, a file, a feature. An "@" is refused.</ParamField>
+<ParamField body="properties" type="object">A few named details, such as the plan or the format of a file: at most 5. A name has up to 24 letters, digits and `_`, and starts with a letter. A value is a number, `true` or `false`, or one line of up to 80 characters without an "@". Send your own IDs as text, never a name, an email address or a phone number. A detail that breaks a rule is left out, and the event is recorded all the same.</ParamField>
+<ParamField body="checkoutId" type="string">An older name that still works: the `sessionId` of the checkout. Send `purchaseId` in its place.</ParamField>
+<ParamField body="subscriptionId" type="string">An older name that still works: the `id` of the subscription. Send `purchaseId` in its place.</ParamField>
 <ParamField body="ip" type="string">The buyer's own public IP address at that moment, when your server knows it. Leave it out when you do not: an address of your own server is refused.</ParamField>
 
-Returns `{ recorded: true }`, also when the same event with the same `item` is already on record for the day.
+Returns `{ recorded: true }`, also when the same event with the same `item` and the same `properties` is already on record for the day.
 
 | It throws | When |
 |---|---|

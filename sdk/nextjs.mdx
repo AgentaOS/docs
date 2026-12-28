@@ -4,6 +4,8 @@ description: "Add an AgentaOS checkout link and a verified webhook route to a Ne
 icon: "route"
 ---
 
+import ShieldCapture from "/snippets/shield-capture.mdx";
+
 The `@agentaos/nextjs` package gives a Next.js app two route handlers:
 
 | Handler | What it does |
@@ -94,6 +96,10 @@ In your functions:
 - Give access only once, because an event can arrive more than once. For checkouts, save `event.data.sessionId`.
 
 The full list of events is in [Webhook events](/webhooks/events).
+
+## Report what the buyer uses
+
+<ShieldCapture />
 
 ## Use your own client
 

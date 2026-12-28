@@ -92,10 +92,14 @@ What it records, by itself:
 
 It knows the buyer from the purchase: the page after payment carries the checkout's ID, and an embedded checkout hands it over when the buyer pays. The thank-you page itself is not counted, because landing there is not use.
 
-To record something else from the page, such as a button the buyer used, call it yourself:
+To record something else from the page, such as a button the buyer used, call it yourself. The script already knows the purchase, so you send no ID:
 
 ```javascript
-AgentaOS.shield.capture({ event: 'feature.used', item: 'Image export' });
+AgentaOS.shield.capture({
+  event: 'feature.used',
+  item: 'Image export',
+  properties: { format: 'pdf' },
+});
 ```
 
 Keep these in mind:
@@ -110,21 +114,32 @@ Keep these in mind:
 
 This part is for developers. If an AI assistant builds your app, connect it to AgentaOS and ask: "Set up Dispute Shield in my app." See [Build with AI agents](/agents/overview).
 
-Call [`shield.capture`](/sdk/pay-shield) on your server at the moment the buyer does something with their purchase. The call needs `@agentaos/pay` 2.8.0 or later:
+Call [`shield.capture`](/sdk/pay-shield) on your server at the moment the buyer does something with their purchase. Add the call when you build the checkout, in every route that serves what the buyer paid for. The call needs `@agentaos/pay` 2.9.0 or later:
 
 ```typescript
 await agentaos.shield
   .capture({
-    checkoutId: 'mZrESFyR7RC9RPsJfZCVkg',
+    purchaseId: 'mZrESFyR7RC9RPsJfZCVkg',
     event: 'content.opened',
     item: 'Lesson 1',
+    properties: { course: 'Brand basics', lesson_number: 1 },
   })
   .catch(console.error); // a failed report must not stop your page
 ```
 
-`checkoutId` is the `sessionId` of the `checkout.session.completed` event. Store it with your user when you unlock access. For a subscription, send `subscriptionId`, the `id` of the `subscription.created` event, in its place.
+`purchaseId` names the purchase with one field. For a one-time purchase it is the `sessionId` of the `checkout.session.completed` event. For a subscription it is the `id` of the `subscription.created` event. Store it with your user when you unlock access. The older fields `checkoutId` and `subscriptionId` still work.
 
 Without the SDK, send the same fields to [`POST /gateway/shield`](/api-reference/shield/report).
+
+### Details on an event
+
+`properties` adds a few named details to an event, such as the plan or the format of a file. They stand in brackets beside the line: "Used: Image export (format: pdf; pages: 12)". The bank reads them with the rest of the record. When the record gets too long for the bank, the details are left out and every line stays. Add them wherever your app knows one.
+
+- At most 5 on one event.
+- A name has up to 24 letters, digits and `_`, and starts with a letter.
+- A value is a number, `true` or `false`, or one line of up to 80 characters without an "@".
+- Send your own IDs as text. Never send a name, an email address or a phone number.
+- A detail that breaks a rule is left out. The event is recorded all the same.
 
 ### The nine events
 
@@ -149,21 +164,36 @@ Use any name that fits: a course with coaching uses names from two rows. `access
 ```typescript Course
 // The page of a lesson, after you checked that the buyer has access.
 await agentaos.shield
-  .capture({ checkoutId: user.checkoutId, event: 'content.opened', item: lesson.title })
+  .capture({
+    purchaseId: user.purchaseId,
+    event: 'content.opened',
+    item: lesson.title,
+    properties: { course: course.title, lesson_number: lesson.number },
+  })
   .catch(console.error);
 ```
 
 ```typescript Software
 // The route of a paid feature.
 await agentaos.shield
-  .capture({ subscriptionId: user.subscriptionId, event: 'feature.used', item: 'Image export' })
+  .capture({
+    purchaseId: user.purchaseId,
+    event: 'feature.used',
+    item: 'Image export',
+    properties: { format: 'pdf', pages: 12 },
+  })
   .catch(console.error);
 ```
 
 ```typescript Service
 // When you mark a job as delivered.
 await agentaos.shield
-  .capture({ checkoutId: job.checkoutId, event: 'work.delivered', item: 'Logo, first version' })
+  .capture({
+    purchaseId: job.purchaseId,
+    event: 'work.delivered',
+    item: 'Logo, first version',
+    properties: { files: 3 },
+  })
   .catch(console.error);
 ```
 
@@ -172,7 +202,7 @@ await agentaos.shield
 ### Rules for the record
 
 - **The time is ours.** It is the moment the call reaches us, so report each event when it happens. You cannot add one for last week.
-- **Report every time.** The same event with the same `item` is kept once a day, in UTC. A purchase keeps up to 20 lines a day.
+- **Report every time.** The same event with the same `item` and the same `properties` is kept once a day, in UTC. A purchase keeps up to 20 lines a day.
 - **`item` is one short line** of up to 80 characters: the lesson, the file, or the feature. An "@" is refused, so that no email address is stored by mistake.
 - **The purchase must be paid.** Before that, the call answers `409`.
 - **Test and live are separate.** Your key decides which one you write to.

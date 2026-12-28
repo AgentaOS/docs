@@ -1911,7 +1911,7 @@
         ],
         "operationId": "reportShieldEvent",
         "summary": "Report what a buyer did",
-        "description": "Records what a buyer did with their purchase: they opened a lesson, used your app, or approved your work. If the buyer disputes the payment, AgentaOS sends this record to their bank with the answer. Send it from your server, at the moment it happens: the time of the record is the time the call reaches us, and you cannot set it. Name the purchase with `checkoutId` or `subscriptionId`, exactly one of the two. The same event with the same `item` is kept once a day (UTC), and a purchase takes at most 20 records a day; a call above that still answers `200`. Works in test and live; the key you sign with decides the mode. Returns `400` when a field is wrong, with the list of names when `event` is not one of them; `404` (`Purchase not found.`) when the purchase is not yours in this mode; and `409` (`This purchase is not paid yet.`) before the payment.",
+        "description": "Records what a buyer did with their purchase: they opened a lesson, used your app, or approved your work. If the buyer disputes the payment, AgentaOS sends this record to their bank with the answer. Send it from your server, at the moment it happens: the time of the record is the time the call reaches us, and you cannot set it. Name the purchase with `purchaseId`: the id of the checkout or of the subscription. The same event with the same `item` and the same `properties` is kept once a day (UTC), and a purchase takes at most 20 records a day; a call above that still answers `200`. Works in test and live; the key you sign with decides the mode. Returns `400` when a field is wrong, with the list of names when `event` is not one of them; `404` (`Purchase not found.`) when the purchase is not yours in this mode; and `409` (`This purchase is not paid yet.`) before the payment.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1920,9 +1920,12 @@
                 "$ref": "#/components/schemas/ShieldEventRequest"
               },
               "example": {
-                "checkoutId": "mZrESFyR7RC9RPsJfZCVkg",
+                "purchaseId": "mZrESFyR7RC9RPsJfZCVkg",
                 "event": "content.opened",
-                "item": "Lesson 1"
+                "item": "Lesson 1",
+                "properties": {
+                  "course": "Design basics"
+                }
               }
             }
           }
@@ -7643,17 +7646,25 @@
         "required": [
           "event"
         ],
-        "description": "What the buyer did, and with which purchase. Send `checkoutId` or `subscriptionId`, exactly one of the two.",
+        "description": "What the buyer did, and with which purchase. Send `purchaseId`: the id of the checkout or of the subscription.",
         "properties": {
+          "purchaseId": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "The purchase: the id of the checkout the buyer paid (`data.session_id` of its `checkout.session.completed` event), or the id of the subscription (`data.id` of its `subscription.created` event). Either one works.",
+            "example": "mZrESFyR7RC9RPsJfZCVkg"
+          },
           "checkoutId": {
             "type": "string",
             "maxLength": 100,
-            "description": "The checkout the buyer paid: `data.session_id` of its `checkout.session.completed` event."
+            "deprecated": true,
+            "description": "Older name for `purchaseId`, for a checkout. It still works. Send only one of the three."
           },
           "subscriptionId": {
             "type": "string",
             "format": "uuid",
-            "description": "The subscription: `data.id` of its `subscription.created` event."
+            "deprecated": true,
+            "description": "Older name for `purchaseId`, for a subscription. It still works. Send only one of the three."
           },
           "event": {
             "type": "string",
@@ -7679,6 +7690,29 @@
             "type": "string",
             "description": "The buyer's own public IP address at that moment, when your server knows it. Leave it out when you do not. An address of your own server, or a private one, is refused.",
             "example": "203.0.113.7"
+          },
+          "properties": {
+            "type": "object",
+            "maxProperties": 5,
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            },
+            "description": "A few named details of what happened, such as the plan or the format of a file: at most 5. A name has up to 24 letters, digits and \"_\", and starts with a letter. A value is a number, true or false, or one line of up to 80 characters without an \"@\". Send your own ids as text, never a name, an email address or a phone number. A detail that breaks a rule is left out, and the event is recorded all the same. The details stand beside the line in the record and in our answer to the bank. When that answer gets too long for the bank, the details are left out and every line stays.",
+            "example": {
+              "format": "pdf",
+              "plan": "Pro"
+            }
           }
         }
       }

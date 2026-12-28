@@ -1,0 +1,14 @@
+Store the purchase ID with your user when your webhook confirms the payment: the `sessionId` of the checkout, or for a subscription its `id`. Then call `shield.capture` from [`@agentaos/pay`](/sdk/pay-shield) in each route that serves what the buyer paid for:
+
+```typescript
+await agentaos.shield
+  .capture({
+    purchaseId: user.purchaseId,
+    event: 'feature.used',
+    item: 'Image export',
+    properties: { format: 'pdf' },
+  })
+  .catch(console.error); // a failed report must not stop your page
+```
+
+If the buyer disputes the payment, AgentaOS sends this record to their bank with the answer. [Dispute Shield](/guides/dispute-shield) lists the nine events. The call needs `@agentaos/pay` 2.9.0 or later.

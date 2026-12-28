@@ -4,6 +4,8 @@ description: "A runnable demo app that puts a Pro plan behind a login: checkout 
 icon: "lock"
 ---
 
+import ShieldCapture from "/snippets/shield-capture.mdx";
+
 The demo on this page is a Notes app with a Pro plan. A signed-in user clicks **Upgrade to Pro**, pays on the checkout, and comes back with Pro unlocked. The home page then shows the plan and its next charge, a **Manage plan** section to cancel or upgrade, and **My invoices** with the invoice PDF and the receipt for each payment. Every call goes to the AgentaOS API through the `@agentaos/pay` SDK, from the app's server.
 
 <Frame caption="The demo after a paid checkout: the plan, its renewal, Manage plan, and My invoices.">
@@ -305,6 +307,10 @@ export async function cancel(_req: Request, res: Response): Promise<void> {
 ```
 
 The quote's `direction` is `upgrade`, `downgrade`, or `revert`. An upgrade applies when the user has paid the prorated difference. A downgrade charges nothing and starts at the end of the period. A revert cancels a pending downgrade. During a free trial, the upgrade quote is €0.00 due today. See [Upgrade and downgrade](/payments/subscriptions#upgrade-and-downgrade).
+
+## Report what the subscriber uses
+
+<ShieldCapture />
 
 ## Take it to production
 

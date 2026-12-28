@@ -87,13 +87,19 @@ You do not need an account up front. When you approve the connection or run `age
 
     The agent runs `agenta status --json` to confirm payment tools are ready, then `agenta pay checkout -a 50 --json`, and hands you back the `checkoutUrl` to share with your client.
   </Step>
+
+  <Step title="Ask for Dispute Shield with the checkout">
+    When the agent adds AgentaOS to your app, ask for Dispute Shield in the same prompt:
+
+    > Add the AgentaOS checkout to my app and set up Dispute Shield.
+
+    The agent stores the purchase ID with your user and adds the calls that record what each buyer uses. That record is your answer if a buyer disputes a payment. [Build with AI agents](/agents/overview) has more prompts to copy.
+  </Step>
 </Steps>
 
 <Tip>
 An agent connected in test mode, or running on a test key, sees and creates test data only. It cannot move real money.
 </Tip>
-
-When the agent adds AgentaOS to your app, ask it to set up Dispute Shield in the same go. The record of what each buyer uses is your answer if they dispute a payment. [Build with AI agents](/agents/overview) has the prompts to copy.
 
 ## Verify it worked
 
