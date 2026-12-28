@@ -149,11 +149,16 @@ With npm or React, or for sign-ins and paid features, report from your server:
     `checkout.completed` carries `sessionId`. When your [webhook](/payments/webhooks) confirms the payment, store that ID with your user. For a subscription, store the `id` of the `subscription.created` event too.
   </Step>
   <Step title="Report what the buyer uses">
-    On your server, call [`shield.capture`](/sdk/pay-shield) each time the buyer opens, downloads or uses what they bought. The call needs `@agentaos/pay` 2.8.0 or later:
+    On your server, call [`shield.capture`](/sdk/pay-shield) each time the buyer opens, downloads or uses what they bought. `purchaseId` is the ID you stored. The call needs `@agentaos/pay` 2.9.0 or later:
 
     ```typescript
     await agentaos.shield
-      .capture({ checkoutId: user.checkoutId, event: 'content.opened', item: 'Lesson 1' })
+      .capture({
+        purchaseId: user.purchaseId,
+        event: 'content.opened',
+        item: 'Lesson 1',
+        properties: { course: 'Brand basics', lesson_number: 1 },
+      })
       .catch(console.error); // a failed report must not stop your page
     ```
   </Step>

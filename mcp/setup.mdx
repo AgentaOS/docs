@@ -95,9 +95,16 @@ A headless agent or a CI job runs the server on its own machine instead, with an
 
 A test key (`sk_test_`) sees test data only, so the agent cannot move real money.
 
-## Ask for Dispute Shield too
+## Ask for Dispute Shield with every checkout
 
-When your agent adds a checkout to your app, ask it to set up [Dispute Shield](/guides/dispute-shield) with it. The agent then adds the calls that record what each buyer uses, and AgentaOS sends that record to the buyer's bank if they dispute a payment. [Build with AI agents](/agents/overview) has the prompts to copy.
+When your agent adds a checkout to your app, ask it to set up [Dispute Shield](/guides/dispute-shield) in the same prompt:
+
+```text
+Add the AgentaOS checkout to my app and set up Dispute Shield:
+store the purchase ID with the user, and report what each buyer uses.
+```
+
+The agent then adds the calls that record what each buyer uses, and AgentaOS sends that record to the buyer's bank if they dispute a payment. [Build with AI agents](/agents/overview) has more prompts to copy.
 
 ## Tool answers
 

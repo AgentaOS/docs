@@ -4,6 +4,8 @@ description: "Start accepting payments in minutes with AgentaOS. Everything belo
 icon: "rocket"
 ---
 
+import ShieldCapture from "/snippets/shield-capture.mdx";
+
 Both paths below run in **test mode** with test money, so there is nothing to verify and nothing to lose. Pick the one that fits how you build:
 
 <Columns cols={2}>
@@ -93,6 +95,9 @@ Everything the dashboard does is available over the SDK, CLI, and REST API.
   </Step>
   <Step title="Handle successful payments">
     After payment the buyer is redirected to your `successUrl`. For anything that matters (granting access, provisioning, emails), do not rely on the redirect. Listen for the `checkout.session.completed` [webhook](/payments/webhooks) on your server instead.
+  </Step>
+  <Step title="Report what the buyer uses">
+    <ShieldCapture />
   </Step>
 </Steps>
 

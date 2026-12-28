@@ -4,6 +4,8 @@ description: "Add AgentaOS checkouts, subscriptions and webhooks to an app that 
 icon: "key"
 ---
 
+import ShieldCapture from "/snippets/shield-capture.mdx";
+
 If your app signs users in with [Better Auth](https://better-auth.com), the `@agentaos/better-auth` plugin connects AgentaOS to those users. It adds three endpoints to your auth server:
 
 | Endpoint | What it does |
@@ -80,5 +82,9 @@ You can set one function per event: `onCheckoutCompleted`, `onSubscriptionCreate
 - Give access only once per checkout, for example by saving `event.data.sessionId`. An event can arrive more than once.
 
 The full list of events is in [Webhook events](/webhooks/events).
+
+## Report what the buyer uses
+
+<ShieldCapture />
 
 For a Next.js app without Better Auth, use the [Next.js route handlers](/sdk/nextjs).
