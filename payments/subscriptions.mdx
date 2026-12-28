@@ -38,9 +38,15 @@ The buyer reads the period on the checkout and in their emails. A weekly plan sh
 
 Once a plan has subscribers, its billing period cannot change. The edit form shows the row grayed out with "This plan has subscribers, so its billing period is fixed. Create a new product for a different period." This keeps what a subscriber was told the same as what their card is charged. The name, the price and the trial of the plan stay editable.
 
-## One buyer, several subscriptions
+## One subscription per buyer and plan
 
-One email can hold several active subscriptions on the same plan at once, for example one person paying for several teams. AgentaOS keeps one customer record for the email and a separate subscription for each payment, with no limit. If your product allows one subscription per account, enforce it on your side: the first `checkout.session.completed` carries your metadata and the subscription's id in `metadata.subscriptionId`, so keep that pair and show the link only to a buyer who has no active subscription. The subscriptions list is paged only; it cannot be filtered by email or by link.
+A buyer can hold one running subscription to a plan. When the same email starts the same plan again, the checkout says "You already have this plan. We sent the link to manage it to your email." No payment is taken, and the buyer gets the link by email. The same email can subscribe to your other plans.
+
+A checkout for the same plan that the buyer started earlier and never paid is closed when they start a new one.
+
+A buyer who uses a different email counts as a different buyer. If your product allows one subscription per account, keep enforcing that on your side: the first `checkout.session.completed` carries your metadata and the subscription's id in `metadata.subscriptionId`, so keep that pair and show the link only to a buyer who has no active subscription. The subscriptions list is paged only; it cannot be filtered by email or by link.
+
+If your product needs several subscriptions to one plan under one email, for example one person paying for several teams, contact support and we allow it for your account.
 
 ## Subscription statuses
 
