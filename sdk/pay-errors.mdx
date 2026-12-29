@@ -24,11 +24,11 @@ Every SDK-thrown error extends `AgentaOSError`, so `err instanceof AgentaOSError
 | Class | `status` | `code` | Thrown when |
 |---|---|---|---|
 | `AuthenticationError` | `401` | `authentication_error` | Invalid or expired API key. |
-| `PermissionError` | `403` | `permission_error` | The key is valid but can't access this resource. |
+| `PermissionError` | `403` | `permission_error` | The key is valid, but it may not do this. See [API key permissions](/api-reference/introduction#api-key-permissions). |
 | `NotFoundError` | `404` | `not_found` | The resource doesn't exist, or doesn't belong to your org. |
 | `ValidationError` | `400` | `validation_error` | Request params failed server-side validation. Carries `errors: Array<{ field, message }>`. |
 | `RateLimitError` | `429` | `rate_limit` | Too many requests, exceeded the inline retry budget (see below). Carries `retryAfter` in **milliseconds**. |
-| `IdempotencyError` | `409` | `idempotency_error` | Reserved for a duplicate idempotency-key conflict. In practice, create calls replay the original success instead of throwing this, see [Idempotency](#idempotency) below. |
+| `IdempotencyError` | `409` | `idempotency_error` | The request conflicts with the record as it is now, for example a product at its purchase limit. Read `message` for the cause. A repeated idempotency key never throws this. |
 | `ApiError` | the actual `5xx` code | `api_error` | A `5xx` response survived every retry attempt. |
 | `TimeoutError` | `0` | `timeout_error` | The request didn't finish within `timeout` ms. Never retried. |
 | `WebhookVerificationError` | `0` | `webhook_verification_error` | `webhooks.verify()` rejected a signature. Never comes from an HTTP call. |
@@ -68,14 +68,14 @@ try {
 
 ## Retry behavior
 
-Retries are controlled by the `maxRetries` [client option](/sdk/pay-overview#options) (default `2`), and only apply to `checkouts`, `paymentLinks`, `transactions`, `invoices`, `subscriptions`, and `customers`, `webhooks.verify()` never touches the network.
+The `maxRetries` [client option](/sdk/pay-overview#options) (default `2`) sets how many times the SDK sends a request again. File downloads (`downloadPdf`, `downloadStatement`, `exportCsv`) are never sent again, and `webhooks.verify()` makes no request.
 
 <Steps>
   <Step title="5xx responses">
     Retried with exponential backoff: `min(1000 × 2^attempt, 10000)` ms, so `1s`, `2s`, `4s`, `8s`, capped at `10s`. After `maxRetries` is exhausted, throws `ApiError`.
   </Step>
   <Step title="429 (rate limited)">
-    Retried **once inline**, and only if the response's `Retry-After` header is `60` seconds or less and a retry attempt remains. If `Retry-After` exceeds `60s`, or retries are exhausted, it throws `RateLimitError` immediately with `retryAfter` set from the header (in ms, defaulting to `60000` if the header is missing).
+    Retried after the time in the response's `Retry-After` header, if that time is `60` seconds or less and a retry attempt remains. If `Retry-After` exceeds `60s`, or retries are exhausted, it throws `RateLimitError` immediately with `retryAfter` set from the header (in ms, defaulting to `60000` if the header is missing).
   </Step>
   <Step title="Network errors">
     Same exponential backoff as `5xx`. After `maxRetries`, throws a generic `AgentaOSError` (`code: 'network_error'`, `status: 0`).
@@ -91,11 +91,7 @@ Because every attempt gets a fresh timeout window, worst-case latency for a sing
 
 ## Idempotency
 
-Every `POST` the SDK sends (`checkouts.create()`, `paymentLinks.create()`, `subscriptions.cancel()`, and the rest) automatically carries an `idempotency-key` header, a random UUID generated fresh per call. Retry the same call with the same key and the server does not reject it: it replays the original success and hands back the same resource, including its already-issued invoice, if any, instead of creating a second one. There is no global `409` on a duplicate key.
-
-`subscriptions.cancel()` is a `POST`, so it carries an auto-generated key like any other. You rarely need to think about it: the call is safe to retry because cancelling an already-cancelled subscription is a no-op on the server, not an error. The key is sent, but the operation is naturally idempotent either way.
-
-`GET` reads carry no key, they're naturally idempotent.
+When the SDK sends `checkouts.create()` again, you still get one checkout. `paymentLinks.create()` has no such protection: a retry can create a second product. [Retries and idempotency](/api-reference/retries) lists what is safe to send again and how to choose a key.
 
 ## Debugging
 

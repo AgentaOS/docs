@@ -35,11 +35,11 @@ When a request fails, the API returns the matching HTTP status code and a JSON b
 |---|---|---|
 | `400` | Bad request | Missing or invalid parameters. See the `errors` array. |
 | `401` | Unauthorized | Missing or invalid API key, or a key whose creator no longer administers the business (`key_no_longer_valid`). |
-| `403` | Forbidden | Valid key, but no access to this resource. |
+| `403` | Forbidden | The key is valid, but it may not do this. See [API key permissions](/api-reference/introduction#api-key-permissions). |
 | `404` | Not found | The resource does not exist, or is not in your organization or environment. |
 | `409` | Conflict | The request conflicts with the record's current state: another request changed it, a product reached its purchase limit, or a state code such as `client_joined` applies. For a concurrent change, read the record again, then retry the write. A repeated idempotency key never returns `409`. |
 | `429` | Rate limited | Too many requests from your IP address to one endpoint. Honor the `Retry-After` header. See [Rate limits](/api-reference/introduction#rate-limits). |
-| `5xx` | Server error | Something went wrong on our side. Safe to retry with backoff. |
+| `5xx` | Server error | Something went wrong on our side. A `GET` is safe to send again. Before you repeat a create request, see [Retries and idempotency](/api-reference/retries). |
 
 ## Common scenarios
 

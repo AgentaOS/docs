@@ -38,6 +38,23 @@ pre {
   border-radius: 8px !important;
 }
 
+/* A long line wraps, so no code is cut off at the right edge */
+#content-container pre,
+#content-container pre code,
+#content-container pre code .line {
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere;
+}
+#content-container pre code { display: block; width: auto !important; min-width: 0 !important; }
+
+/* A wider text column on large screens, on pages with the "On this page" list */
+@media (min-width: 1280px) {
+  #content-container:has(#table-of-contents-layout) { padding-left: 3rem !important; column-gap: 2rem !important; }
+  #content-side-layout:has(#table-of-contents-layout), #table-of-contents-layout { width: 15rem !important; }
+  #table-of-contents-layout { padding-left: 1.5rem !important; }
+  #content-side-layout:has(#table-of-contents-layout) ~ #content-area { width: auto !important; flex: 1 1 0% !important; min-width: 0 !important; }
+}
+
 /* ---- Content links — brand indigo, underlined ---- */
 #content-area a.link, .prose a.link {
   color: #4F46E5 !important;
