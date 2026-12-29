@@ -65,16 +65,6 @@
             ]
           },
           {
-            "group": "Platforms",
-            "icon": "building",
-            "pages": [
-              "connect/overview",
-              "connect/fees",
-              "connect/bank-accounts",
-              "connect/webhooks"
-            ]
-          },
-          {
             "group": "Merchant of Record",
             "icon": "scale-balanced",
             "pages": [
@@ -129,7 +119,6 @@
               "guides/set-up-your-store",
               "guides/dispute-shield",
               "guides/migrate-from-lemon-squeezy",
-              "guides/build-a-platform",
               "guides/ai-agent"
             ]
           }

@@ -59,7 +59,7 @@ To show the checkout inside your own page, open the product and use **Embed on y
 
 ## Custom checkout fields
 
-A product can ask the buyer extra questions before they pay, such as an attendee name or a company. The checkout shows these fields under the line **Asked by** followed by your business name. Each field is required or optional.
+A product can ask the buyer extra questions before they pay, such as a workspace name or a company. The checkout shows these fields under the line **Asked by** followed by your business name. Each field is required or optional.
 
 You add custom fields through the API with `checkoutFields`. The product form in the dashboard does not have them.
 
@@ -67,9 +67,9 @@ You add custom fields through the API with `checkoutFields`. The product form in
 const link = await agentaos.paymentLinks.create({
   amount: 15,
   currency: 'EUR',
-  name: 'Event ticket',
+  name: 'Pro license',
   checkoutFields: [
-    { key: 'attendeeName', label: 'Attendee name', type: 'text', required: true },
+    { key: 'workspaceName', label: 'Workspace name', type: 'text', required: true },
     { key: 'company', label: 'Company', type: 'text', required: false },
   ],
 });

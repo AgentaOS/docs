@@ -43,7 +43,7 @@ You do not need an account up front. When you approve the connection or run `age
   <Step title="Try a prompt">
     Ask your agent:
 
-    > Create a checkout for 50 EUR for my consulting invoice.
+    > Create a checkout for 50 EUR for my setup package.
 
     The agent calls `agenta_pay_checkout` and answers with the link to share, in a sentence like this one: "Checkout for €50.00 created. Share https://… with your customer."
   </Step>
@@ -83,7 +83,7 @@ You do not need an account up front. When you approve the connection or run `age
   <Step title="Try a prompt">
     Ask it something like:
 
-    > Create a checkout for 50 EUR for my consulting invoice.
+    > Create a checkout for 50 EUR for my setup package.
 
     The agent runs `agenta status --json` to confirm payment tools are ready, then `agenta pay checkout -a 50 --json`, and hands you back the `checkoutUrl` to share with your client.
   </Step>
