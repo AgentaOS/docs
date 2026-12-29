@@ -1,0 +1,81 @@
+---
+title: "Retries and idempotency"
+description: "Which requests you can send again without a second checkout, product or credit, and what the SDK sends again for you."
+---
+
+You can always send a `GET` again. You can send a checkout again with the same `Idempotency-Key`, and you get the first checkout back. Before you send another create request again, check if the first one worked.
+
+## Safe to send again
+
+| Request | What the second request does |
+|---|---|
+| Any `GET` | Reads again. Nothing changes. |
+| `POST /gateway/sessions` with the same `Idempotency-Key` | Returns the first checkout, with the same invoice number. |
+| `POST /gateway/subscriptions/:id/credits` with the same `Idempotency-Key` | Does not give the credit a second time. The key is required here: without it the server returns `400`. |
+| `POST /gateway/subscriptions/:id/plan-change` with the same plan and `prorationDate` | Does not charge twice. |
+| `POST /gateway/subscriptions/:id/cancel` | Changes nothing when the subscription is already canceled. |
+| `POST /gateway/transactions/:id/refund-request` | Returns the open refund request. |
+| `POST /gateway/shield` with the same event, `item` and `properties` | Keeps one line a day, in UTC. |
+
+## Not safe to send again
+
+| Request | What the second request can do |
+|---|---|
+| `POST /gateway/sessions` with no key, or with a new key | Create a second checkout. |
+| `POST /gateway/payment-links` | Create a second product. |
+| `POST /gateway/invoices/:id/send-receipt` | Send the receipt email a second time. |
+
+These requests can fail with a timeout, a network error or a `5xx` after the server already did the work. List the resource first, for example with `GET /gateway/payment-links`. Send the request again only if the record is not there.
+
+## Choose a key
+
+Use one key for one purchase, for example your own order id. Send it in the `Idempotency-Key` header, or as `idempotencyKey` in the body of `POST /gateway/sessions`. If you send both, the body wins.
+
+```bash
+curl https://api.agentaos.ai/api/v1/gateway/sessions \
+  -H "x-api-key: sk_test_..." \
+  -H "Idempotency-Key: order-1042" \
+  -H "Content-Type: application/json" \
+  -d '{"amount": 49, "currency": "EUR"}'
+```
+
+<Warning>
+The server compares only the key, not the rest of the request. The same key with a new amount returns the first checkout, with the first amount. Use a new key for every new purchase.
+</Warning>
+
+A test key and a live key never share an `Idempotency-Key`. A repeated key never returns `409`. A `409` means that the request conflicts with the record as it is now, for example a checkout that is already paid.
+
+## SDK retries
+
+The [TypeScript SDK](/sdk/pay-overview) sends a failed request again up to `maxRetries` times. The default is `2`.
+
+| Failure | What the SDK does |
+|---|---|
+| `5xx` or a network error | Waits 1 second, then 2, then 4, up to 10 seconds, and sends the request again. |
+| `429` | Waits for the time in `Retry-After` and sends the request again, if that time is 60 seconds or less. |
+| Timeout | Does not send the request again. It throws `TimeoutError`. |
+| Any other `4xx` | Does not send the request again. |
+| A file download (`downloadPdf`, `downloadStatement`, `exportCsv`) | Does not send the request again. |
+
+The SDK puts a new random `Idempotency-Key` on every `POST`, and uses the same key when it sends that `POST` again. So one call to `checkouts.create()` makes one checkout. Two calls make two checkouts, because each call gets its own key. You choose the key yourself only in [`subscriptions.credit()`](/sdk/pay-subscriptions).
+
+`paymentLinks.create()` has no such protection, because the server does not read the key there. In a script that creates products, turn the retries off and check the list after an error:
+
+```typescript
+const agentaos = new AgentaOS(process.env.AGENTAOS_API_KEY!, { maxRetries: 0 });
+```
+
+## Webhooks
+
+AgentaOS can deliver the same webhook event more than once. Make your handler safe to run twice: see [Deduplication](/webhooks/events#deduplication).
+
+## Next steps
+
+<Columns cols={2}>
+  <Card title="Error codes" icon="triangle-exclamation" href="/api-reference/error-codes">
+    What each status means and what to do.
+  </Card>
+  <Card title="Errors in the SDK" icon="code" href="/sdk/pay-errors">
+    The error classes and how to catch them.
+  </Card>
+</Columns>

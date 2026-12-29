@@ -175,6 +175,7 @@
             "icon": "server",
             "pages": [
               "api-reference/introduction",
+              "api-reference/retries",
               "api-reference/error-codes",
               {
                 "group": "Payment links",

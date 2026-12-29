@@ -45,6 +45,22 @@ A missing or invalid key returns `401 Unauthorized`, with the message `Missing o
 
 Only the CLI's browser login session sends `Authorization: Bearer`: the [`agenta` CLI](/cli/login) signs in through your browser and sends a session token as `Authorization: Bearer <token>`, not an API key. A request made with a session token runs in test mode unless it sends the header `X-Environment: live`. Use an API key for your own servers and scripts.
 
+### API key permissions
+
+An API key acts for your business in one mode, test or live. All keys have the same rights: there are no read-only keys. Keep every key on your server.
+
+| With an API key | Signed in only |
+|---|---|
+| Create, read and cancel checkouts and products | Create, list and stop API keys |
+| Read, cancel and resume subscriptions, and change their plan | Give a subscriber credit |
+| Read and void invoices, and send receipts | Create and stop discount codes |
+| Read customers, transactions and discount codes | Do the ID check |
+| Ask for a refund | Change your store page |
+
+A request that needs a signed-in person returns `403` when you send it with an API key. Do it in the dashboard, or with the [`agenta` CLI](/cli/login) after you sign in.
+
+Bank accounts and approved sites need a live key, because they change live settings. A test key gets `403`.
+
 ## Acting for a business
 
 A [platform](/connect/overview) can call any endpoint as a business it manages. Send the business's id in the `AgentaOS-Account` header, and the request runs as that business: the checkout, product or invoice is the business's, not yours.
@@ -207,18 +223,9 @@ The count is per IP address and endpoint, so all the checkouts your server creat
 
 ## Idempotency
 
-Two endpoints read the `Idempotency-Key` header:
+Two endpoints read the `Idempotency-Key` header: `POST /gateway/sessions` and `POST /gateway/subscriptions/:id/credits`. With the same key, they return the first result and do the work once. No other endpoint reads the header.
 
-| Endpoint | Behavior |
-|---|---|
-| `POST /gateway/sessions` | Optional. A retry with the same key, in the same mode, returns the checkout created the first time, with the same invoice number, instead of a second checkout. You can also send the key as `idempotencyKey` in the body. |
-| `POST /gateway/subscriptions/:id/credits` | Required. A request without it returns `400` with the message `This request needs an idempotency key.` A retry with the same key does not grant the credit a second time. |
-
-No other endpoint reads the header. If a create request times out and you send it again, for example `POST /gateway/payment-links`, the server can create the record twice. Before you retry such a request, list the resource and check whether the first request succeeded.
-
-The SDK sends a new random `Idempotency-Key` on every `POST` call, and uses the same key when it retries that call after a `429`, a `5xx` or a network error. You cannot choose the key: `RequestOptions` has no `idempotencyKey`. The one exception is `subscriptions.credit()`, which requires you to pass `idempotencyKey`. On the two endpoints above, a retry is safe. On other endpoints, the retry can create a duplicate.
-
-The server does not answer a repeated key with `409`: it returns the first result. A `409 Conflict` means the request conflicts with the record's current state, for example a checkout changed by another request, or a product at its purchase limit. The SDK throws every `409` as `IdempotencyError`, whatever the cause, so read its `message`.
+[Retries and idempotency](/api-reference/retries) lists every request you can send again, and the ones that can create a second record.
 
 ## Versioning
 
